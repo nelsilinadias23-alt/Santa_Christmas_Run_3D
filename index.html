@@ -1,244 +1,2688 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🎄 Christmas Quiz World – The Ultimate Christmas Challenge</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SANTA CLAUS: CHRISTMAS RUN 3D — Run, Jump & Save Christmas!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #061024;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      color: #f8fafc;
+      touch-action: none;
+    }
+    canvas#gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* TOP RIGHT QUICK BAR (ALWAYS ACCESSIBLE) */
+    .top-right-bar {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .pill-btn {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .pill-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(30, 41, 59, 0.94);
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn.gold { border-color: rgba(250, 204, 21, 0.45); color: #fde047; }
+    .pill-btn.blue { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+
+    /* TOP LEFT PLAYER CHIP */
+    .player-chip {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 55;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+    .player-chip .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      display: grid; place-items: center; font-size: 15px;
+      border: 1.5px solid #fde047;
+    }
+    .player-chip strong { color: #fff; font-weight: 800; }
+    .player-chip .coins-mini { color: #facc15; font-weight: 800; }
+    .player-chip button {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #cbd5e1;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .player-chip button:hover { background: rgba(239, 68, 68, 0.75); color: #fff; }
+
+    /* HUD DURING GAMEPLAY */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      display: none;
+    }
+    .hud-stats {
+      position: absolute;
+      top: 62px;
+      left: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 8px 14px;
+      min-width: 96px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    }
+    .stat-box .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; font-weight: 700; }
+    .stat-box .val { font-size: 18px; font-weight: 900; color: #fff; margin-top: 1px; }
+    .stat-box.gold .val { color: #facc15; }
+    .stat-box.red .val { color: #fca5a5; }
+    .stat-box.cyan .val { color: #38bdf8; }
+
+    .world-banner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(15,23,42,0.88), rgba(30,41,59,0.88));
+      border: 1px solid rgba(250,204,21,0.35);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #fde047;
+      text-transform: uppercase;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+
+    .energy-wrap {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, 86vw);
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 10px 14px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .energy-head {
+      display: flex; justify-content: space-between; font-size: 11px; font-weight: 800;
+      margin-bottom: 6px; color: #e2e8f0;
+    }
+    .energy-bar-bg {
+      height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden;
+    }
+    .energy-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #facc15, #ef4444);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+    .energy-wrap.ready {
+      border-color: #facc15;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.45);
+      animation: pulseGlow 1s infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.03); }
+    }
+
+    .active-powers {
+      position: absolute;
+      top: 126px;
+      left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .power-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 4px solid #38bdf8;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 175px;
+    }
+
+    /* OVERLAY SCREENS */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.48), rgba(6, 16, 36, 0.86));
+      backdrop-filter: blur(5px);
+    }
+    .overlay.hidden { display: none !important; }
+    .overlay.wardrobe-mode {
+      justify-content: space-between;
+      align-items: stretch;
+      padding: 64px 20px 20px;
+      background: linear-gradient(90deg, rgba(6,16,36,0.18) 0%, rgba(6,16,36,0.45) 45%, rgba(6,16,36,0.92) 100%);
+      backdrop-filter: blur(2px);
+    }
+
+    /* WARDROBE LIVE STAGE (LEFT ON DESKTOP, TOP ON MOBILE) */
+    .wardrobe-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 24px;
+      pointer-events: none;
+      position: relative;
+    }
+    #wardrobePreviewCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+      touch-action: none;
+      z-index: 1;
+      cursor: grab;
+    }
+    #wardrobePreviewCanvas:active { cursor: grabbing; }
+    .stage-badge {
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 18px;
+      padding: 12px 18px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .stage-badge .st-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #fde047;
+      font-weight: 800;
+    }
+    .stage-badge .st-outfit {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .stage-badge .st-hint {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .stage-controls {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .stage-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .stage-btn:hover, .stage-btn.active {
+      background: #facc15;
+      color: #0f172a;
+      border-color: #facc15;
+    }
+
+    .card {
+      width: min(560px, 95vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.95), rgba(23, 37, 68, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .card.wide { width: min(760px, 96vw); }
+    .card.wardrobe-card {
+      width: min(470px, 94vw);
+      max-height: 100%;
+      text-align: left;
+      align-self: center;
+    }
+
+    @media (max-width: 820px) {
+      .overlay.wardrobe-mode {
+        flex-direction: column;
+        padding: 62px 12px 14px;
+        background: linear-gradient(180deg, rgba(6,16,36,0.12) 0%, rgba(6,16,36,0.45) 42%, rgba(6,16,36,0.95) 55%);
+      }
+      .wardrobe-stage {
+        min-height: 225px;
+        flex: none;
+        padding-bottom: 10px;
+      }
+      .card.wardrobe-card {
+        width: 100%;
+        flex: 1;
+        max-height: calc(100vh - 300px);
+        padding: 18px;
+      }
+    }
+
+    .game-badge {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1.logo-title {
+      font-size: clamp(26px, 4.4vw, 40px);
+      font-weight: 900;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #ffffff 15%, #fde047 65%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 28px rgba(250, 204, 21, 0.22);
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      margin-bottom: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .name-input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.16);
+    }
+    .name-input.error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+      animation: shakeInput 0.32s ease;
+    }
+    @keyframes shakeInput {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    .name-alert-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      margin-bottom: 14px;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+    .name-alert-banner.urgent {
+      background: rgba(220, 38, 38, 0.34);
+      border-color: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.4);
+    }
+
+    .hint-reset {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 22px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 14px 10px;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .btn-secondary span.ico { font-size: 22px; }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(51, 65, 85, 0.95);
+      border-color: #facc15;
+    }
+
+    /* MODAL HEADER */
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .modal-head h2 { font-size: 20px; font-weight: 900; color: #fde047; }
+    .close-x {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .close-x:hover { background: #ef4444; }
+
+    /* WARDROBE ITEMS */
+    .section-lbl {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px;
+      color: #94a3b8; font-weight: 800; margin: 12px 0 8px;
+    }
+    .wardrobe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .w-item {
+      background: rgba(30, 41, 59, 0.84);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 11px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .w-item:hover { border-color: rgba(250, 204, 21, 0.65); transform: translateY(-1px); }
+    .w-item.equipped { border-color: #22c55e; background: rgba(22, 101, 52, 0.36); }
+    .w-item.previewing:not(.equipped) { border-color: #38bdf8; background: rgba(2, 132, 199, 0.24); }
+    .w-item .w-name { font-weight: 800; font-size: 13px; color: #fff; }
+    .w-item .w-desc { font-size: 11px; color: #cbd5e1; margin: 3px 0 7px; }
+    .w-item .w-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18); color: #fde047;
+    }
+    .w-item.equipped .w-tag { background: #22c55e; color: #052e16; }
+    .w-item.previewing:not(.equipped) .w-tag { background: #38bdf8; color: #082f49; }
+
+    /* TABS FOR MANUAL */
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #facc15; color: #0f172a; border-color: #facc15; }
+    .manual-body { text-align: left; font-size: 13px; line-height: 1.55; color: #e2e8f0; }
+    .manual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .m-card {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .m-card strong { color: #fde047; display: block; margin-bottom: 4px; }
+
+    /* RANKING TABLE */
+    .podium {
+      display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 10px;
+      align-items: end; margin-bottom: 16px;
+    }
+    .pod-slot {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 12px 8px;
+    }
+    .pod-slot.first { border-color: #facc15; background: linear-gradient(180deg, rgba(250,204,21,0.22), rgba(30,41,59,0.9)); padding: 16px 8px; }
+    .rank-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    .rank-table th { color: #94a3b8; font-size: 11px; text-transform: uppercase; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .rank-table td { padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .rank-table tr.me { background: rgba(250, 204, 21, 0.14); font-weight: 800; }
+
+    /* MISSIONS & SETTINGS */
+    .mission-row {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+    .claim-btn {
+      background: #22c55e; color: #052e16; border: none;
+      padding: 8px 13px; border-radius: 10px; font-weight: 900; font-size: 12px; cursor: pointer;
+    }
+    .claim-btn:disabled { background: rgba(255,255,255,0.12); color: #94a3b8; cursor: default; }
+
+    .setting-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(30, 41, 59, 0.78); padding: 13px 16px; border-radius: 14px; margin-bottom: 10px;
+    }
+    .toggle-btn {
+      padding: 7px 15px; border-radius: 999px; border: none; font-weight: 800; cursor: pointer;
+      background: #22c55e; color: #052e16;
+    }
+    .toggle-btn.off { background: #475569; color: #e2e8f0; }
+
+    /* COUNTDOWN */
+    #countdownOverlay {
+      position: fixed; inset: 0; z-index: 50; display: none;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    #countdownText {
+      font-size: 84px; font-weight: 900; color: #fde047;
+      text-shadow: 0 10px 35px rgba(0,0,0,0.75);
+    }
+
+    /* RESULTS STATS */
+    .res-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0;
+    }
+    .res-box {
+      background: rgba(30, 41, 59, 0.8); padding: 12px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .res-box .k { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+    .res-box .v { font-size: 20px; font-weight: 900; color: #fff; margin-top: 2px; }
+  </style>
 </head>
 <body>
-  <!-- Snow Canvas -->
-  <canvas id="snow-canvas"></canvas>
+  <canvas id="gameCanvas"></canvas>
 
-  <!-- Music Toggle -->
-  <button id="music-toggle" class="music-btn" title="Música natalícia">🔇</button>
-
-  <!-- ========== HOME SCREEN ========== -->
-  <section id="screen-home" class="screen active">
-    <div class="home-content">
-      <div class="logo-area">
-        <div class="logo-tree">🎄</div>
-        <h1 class="logo-title">CHRISTMAS QUIZ WORLD</h1>
-        <p class="logo-subtitle">THE ULTIMATE CHRISTMAS CHALLENGE</p>
-      </div>
-      <p class="tagline">O Natal chegou... Será que estás preparado para o desafio?</p>
-      <div class="home-buttons">
-        <button class="btn btn-primary" id="btn-start">COMEÇAR A JOGAR</button>
-        <button class="btn btn-secondary" id="btn-howto">COMO JOGAR</button>
-        <button class="btn btn-secondary" id="btn-ranking">CLASSIFICAÇÃO</button>
-      </div>
-      <div class="decorative-lights">
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
+  <!-- TOP LEFT PLAYER CHIP -->
+  <div class="player-chip" id="playerChip" style="display:none;">
+    <div class="avatar">🎅</div>
+    <div>
+      <strong id="chipName">Jogador</strong>
+      <div class="coins-mini">🪙 <span id="chipCoins">0</span></div>
     </div>
-  </section>
+    <button id="btnChangePlayer" title="Entrar com outro jogador (começa do zero)">Trocar</button>
+  </div>
 
-  <!-- ========== HOW TO PLAY ========== -->
-  <section id="screen-howto" class="screen">
-    <div class="panel">
-      <h2>Como Jogar</h2>
-      <div class="howto-content">
-        <div class="howto-item">
-          <span class="howto-icon">👤</span>
-          <div>
-            <h3>Identificação</h3>
-            <p>Escolhe o teu nome/nickname e um avatar. Podes jogar sozinho ou com amigos (2-4 jogadores).</p>
-          </div>
-        </div>
-        <div class="howto-item">
-          <span class="howto-icon">🎯</span>
-          <div>
-            <h3>Modos de Jogo</h3>
-            <p><strong>Individual</strong> – Pontua o máximo possível.<br>
-            <strong>Multijogador</strong> – Turnos alternados entre amigos.<br>
-            <strong>Contra o Tempo</strong> – Tempo total limitado.<br>
-            <strong>Sobrevivência</strong> – 3 vidas. Erros eliminam vidas.<br>
-            <strong>Desafio Surpresa</strong> – Perguntas aleatórias + bónus.</p>
-          </div>
-        </div>
-        <div class="howto-item">
-          <span class="howto-icon">⚡</span>
-          <div>
-            <h3>Dificuldade & Pontuação</h3>
-            <p>Fácil (15s) · Médio (20s) · Difícil (25s) · Extremo (30s)<br>
-            Resposta correta: 100 pts + bónus de velocidade + multiplicador de sequência.</p>
-          </div>
-        </div>
-        <div class="howto-item">
-          <span class="howto-icon">🏆</span>
-          <div>
-            <h3>Ranking</h3>
-            <p>Os teus melhores resultados ficam gravados localmente. Compete pelo Top 10!</p>
-          </div>
-        </div>
-      </div>
-      <button class="btn btn-primary" id="btn-howto-back">VOLTAR</button>
+  <!-- TOP RIGHT QUICK BAR -->
+  <div class="top-right-bar">
+    <button class="pill-btn blue" id="btnOpenManual">📘 MANUAL</button>
+    <button class="pill-btn gold" id="btnOpenRanking">🏆 RANKING</button>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud">
+    <div class="world-banner" id="hudWorld">NÍVEL 1 • VILA DE NATAL</div>
+    <div class="hud-stats">
+      <div class="stat-box"><div class="lbl">Pontos</div><div class="val" id="hudScore">0</div></div>
+      <div class="stat-box cyan"><div class="lbl">Distância</div><div class="val" id="hudDist">0m</div></div>
+      <div class="stat-box gold"><div class="lbl">Moedas</div><div class="val" id="hudCoins">0</div></div>
+      <div class="stat-box red"><div class="lbl">Presentes</div><div class="val" id="hudGifts">0</div></div>
     </div>
-  </section>
-
-  <!-- ========== SETUP / PLAYER ========== -->
-  <section id="screen-setup" class="screen">
-    <div class="panel setup-panel">
-      <h2>Preparar o Jogo</h2>
-
-      <div class="setup-section">
-        <h3>Modo de Jogo</h3>
-        <div class="mode-grid" id="mode-grid">
-          <button class="mode-card selected" data-mode="individual">
-            <span class="mode-icon">🧍</span>
-            <span>Individual</span>
-          </button>
-          <button class="mode-card" data-mode="multi">
-            <span class="mode-icon">👥</span>
-            <span>Multijogador</span>
-          </button>
-          <button class="mode-card" data-mode="time">
-            <span class="mode-icon">⏱️</span>
-            <span>Contra o Tempo</span>
-          </button>
-          <button class="mode-card" data-mode="survival">
-            <span class="mode-icon">❤️</span>
-            <span>Sobrevivência</span>
-          </button>
-          <button class="mode-card" data-mode="surprise">
-            <span class="mode-icon">🎲</span>
-            <span>Desafio Surpresa</span>
-          </button>
-        </div>
+    <div class="active-powers" id="activePowersList"></div>
+    <div class="energy-wrap" id="energyWrap" title="Carrega ao apanhar moedas e estrelas. Clica ou prime ESPAÇO!">
+      <div class="energy-head">
+        <span>⚡ TURBO FOGUETÃO [ESPAÇO]</span>
+        <span id="energyPct">0%</span>
       </div>
-
-      <div class="setup-section" id="players-section">
-        <h3>Jogadores</h3>
-        <div id="players-list"></div>
-        <button class="btn btn-small" id="btn-add-player" style="display:none">+ Adicionar Jogador</button>
-      </div>
-
-      <div class="setup-section">
-        <h3>Dificuldade</h3>
-        <div class="diff-grid" id="diff-grid">
-          <button class="diff-btn selected" data-diff="easy">Fácil<br><small>15s</small></button>
-          <button class="diff-btn" data-diff="medium">Médio<br><small>20s</small></button>
-          <button class="diff-btn" data-diff="hard">Difícil<br><small>25s</small></button>
-          <button class="diff-btn" data-diff="extreme">Extremo<br><small>30s</small></button>
-        </div>
-      </div>
-
-      <div class="setup-section">
-        <h3>Categoria</h3>
-        <div class="cat-grid" id="cat-grid"></div>
-      </div>
-
-      <div class="setup-actions">
-        <button class="btn btn-secondary" id="btn-setup-back">VOLTAR</button>
-        <button class="btn btn-primary" id="btn-start-game">INICIAR DESAFIO</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== GAME SCREEN ========== -->
-  <section id="screen-game" class="screen">
-    <div class="game-header">
-      <div class="game-info">
-        <span id="game-player-name">Jogador</span>
-        <span id="game-lives" class="lives"></span>
-      </div>
-      <div class="game-score-box">
-        <span class="score-label">Pontos</span>
-        <span id="game-score">0</span>
-      </div>
-      <div class="game-timer-box">
-        <span id="timer-display">15</span>
-        <div class="timer-bar"><div id="timer-fill"></div></div>
-      </div>
-    </div>
-
-    <div class="progress-bar-container">
-      <div id="progress-fill"></div>
-      <span id="progress-text">1 / 10</span>
-    </div>
-
-    <div class="question-card" id="question-card">
-      <div class="q-category" id="q-category">Categoria</div>
-      <h2 class="q-text" id="q-text">Pergunta aparece aqui</h2>
-      <div class="options" id="options-container"></div>
-      <div class="feedback" id="feedback" style="display:none">
-        <div class="feedback-icon" id="feedback-icon"></div>
-        <p id="feedback-text"></p>
-        <p id="feedback-explain" class="explain"></p>
-      </div>
-    </div>
-
-    <div class="streak-indicator" id="streak-indicator" style="display:none">
-      🔥 Sequência x<span id="streak-count">1</span>
-    </div>
-  </section>
-
-  <!-- ========== RESULTS SCREEN ========== -->
-  <section id="screen-results" class="screen">
-    <div class="panel results-panel">
-      <div class="results-header">
-        <div class="results-medal" id="results-medal">🏆</div>
-        <h2 id="results-title">Lenda do Natal!</h2>
-        <p id="results-message">Desempenho épico!</p>
-      </div>
-      <div class="results-stats">
-        <div class="stat">
-          <span class="stat-value" id="res-score">0</span>
-          <span class="stat-label">Pontuação</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value" id="res-percent">0%</span>
-          <span class="stat-label">Acertos</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value" id="res-correct">0</span>
-          <span class="stat-label">Certas</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value" id="res-wrong">0</span>
-          <span class="stat-label">Erradas</span>
-        </div>
-      </div>
-      <div class="results-rank" id="results-rank-info"></div>
-      <div class="results-actions">
-        <button class="btn btn-primary" id="btn-play-again">JOGAR NOVAMENTE</button>
-        <button class="btn btn-secondary" id="btn-new-category">OUTRA CATEGORIA</button>
-        <button class="btn btn-secondary" id="btn-view-ranking">VER CLASSIFICAÇÃO</button>
-        <button class="btn btn-ghost" id="btn-home">INÍCIO</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== RANKING SCREEN ========== -->
-  <section id="screen-ranking" class="screen">
-    <div class="panel ranking-panel">
-      <h2>🏆 Classificação</h2>
-      <p class="ranking-sub">Top 10 – Guardado localmente no teu dispositivo</p>
-      <div class="ranking-list" id="ranking-list">
-        <!-- filled by JS -->
-      </div>
-      <button class="btn btn-primary" id="btn-ranking-back">VOLTAR</button>
-    </div>
-  </section>
-
-  <!-- Multiplayer Turn Overlay -->
-  <div id="turn-overlay" class="overlay" style="display:none">
-    <div class="overlay-content">
-      <h2 id="turn-name">É a vez de...</h2>
-      <p>Prepara-te!</p>
-      <button class="btn btn-primary" id="btn-turn-ready">ESTOU PRONTO</button>
+      <div class="energy-bar-bg"><div class="energy-bar-fill" id="energyFill"></div></div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <p>Projeto desenvolvido por <strong>Alunos de Técnico de Organização de Eventos</strong> &amp; <strong>EPSCMAH</strong></p>
-  </footer>
+  <!-- COUNTDOWN -->
+  <div id="countdownOverlay"><div id="countdownText">3</div></div>
 
-  <script src="questions.js"></script>
-  <script src="script.js"></script>
+  <!-- SCREEN 1: MANDATORY NAME ENTRY -->
+  <div class="overlay" id="screenName">
+    <div class="card">
+      <div class="game-badge">Edição Especial de Natal 3D</div>
+      <h1 class="logo-title">SANTA CLAUS:<br>CHRISTMAS RUN 3D</h1>
+      <p class="subtitle">Run, Jump &amp; Save Christmas!</p>
+
+      <div class="name-alert-banner urgent" id="nameAlertBanner">
+        <span style="font-size:20px;line-height:1;">⚠️</span>
+        <div id="nameAlertText"><strong>NOME OBRIGATÓRIO:</strong> Tens de escrever o teu nome para desbloquear o jogo. Sem nome, não podes jogar!</div>
+      </div>
+
+      <input type="text" id="playerNameInput" class="name-input" maxlength="20" placeholder="Escreve o teu nome obrigatório..." autocomplete="off" />
+      <p class="hint-reset">Cada novo jogador começa a aventura do zero (0 moedas, traje clássico e missões novas), mantendo o <strong>Ranking Global</strong> intacto.</p>
+      <button class="btn-primary" id="btnConfirmName">CONFIRMAR NOME E ENTRAR 🎄</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: MAIN MENU -->
+  <div class="overlay hidden" id="screenMenu">
+    <div class="card">
+      <div class="game-badge" id="menuWelcomeBadge">Jogador identificado</div>
+      <h1 class="logo-title">SANTA CLAUS:<br>CHRISTMAS RUN 3D</h1>
+      <p class="subtitle">Recupera os presentes perdidos na tempestade mágica do Polo Norte!</p>
+      <button class="btn-primary" id="btnStartRun">▶ JOGAR AGORA</button>
+      <div class="menu-grid">
+        <button class="btn-secondary" id="btnOpenWardrobe"><span class="ico">🧥</span>VESTIÁRIO 3D</button>
+        <button class="btn-secondary" id="btnOpenMissions"><span class="ico">📜</span>MISSÕES</button>
+        <button class="btn-secondary" id="btnOpenSettings"><span class="ico">⚙️</span>DEFINIÇÕES</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: WARDROBE 3D WITH LIVE SANTA STAGE -->
+  <div class="overlay hidden wardrobe-mode" id="screenWardrobe">
+    <div class="wardrobe-stage" id="wardrobeStage">
+      <canvas id="wardrobePreviewCanvas" aria-label="Pré-visualização do Pai Natal com o traje selecionado"></canvas>
+      <div class="stage-badge">
+        <div class="st-title">✨ Pré-Visualização 3D ao Vivo</div>
+        <div class="st-outfit" id="stageOutfitName">Pai Natal Clássico</div>
+        <div class="st-hint" id="stageOutfitHint">Clica em qualquer roupa para experimentar como fica • Arrasta para rodar</div>
+        <div class="stage-controls">
+          <button class="stage-btn" id="btnSpinLeft">⟲ Rodar</button>
+          <button class="stage-btn active" id="btnAutoSpin">⟳ Auto-Rodar</button>
+          <button class="stage-btn" id="btnSpinRight">Rodar ⟳</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card wardrobe-card">
+      <div class="modal-head">
+        <h2>🧥 Vestiário 3D do Pai Natal</h2>
+        <button class="close-x" data-close="screenWardrobe">✕</button>
+      </div>
+      <p style="font-size:12px;color:#cbd5e1;">Carteira: <strong style="color:#facc15;">🪙 <span id="wardrobeCoins">0</span> moedas</strong> • Experimenta à vontade e veste ou compra!</p>
+      <div class="section-lbl">Trajes Natalícios (5 Modelos)</div>
+      <div class="wardrobe-list" id="suitsList"></div>
+      <div class="section-lbl">Acessórios Mágicos</div>
+      <div class="wardrobe-list" id="accessoriesList"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: MANUAL -->
+  <div class="overlay hidden" id="screenManual">
+    <div class="card wide">
+      <div class="modal-head">
+        <h2>📘 Manual Oficial de Utilização</h2>
+        <button class="close-x" data-close="screenManual">✕</button>
+      </div>
+      <div class="tabs" id="manualTabs">
+        <button class="tab-btn active" data-tab="controls">🎮 Controlos</button>
+        <button class="tab-btn" data-tab="obstacles">⚠️ Obstáculos (Solo &amp; Céu)</button>
+        <button class="tab-btn" data-tab="powers">⚡ Poderes &amp; Voo</button>
+        <button class="tab-btn" data-tab="worlds">🌍 Mundos &amp; Regras</button>
+      </div>
+      <div class="manual-body" id="manualContent"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: RANKING -->
+  <div class="overlay hidden" id="screenRanking">
+    <div class="card wide">
+      <div class="modal-head">
+        <h2>🏆 Ranking Global de Natal</h2>
+        <button class="close-x" data-close="screenRanking">✕</button>
+      </div>
+      <div class="podium" id="rankingPodium"></div>
+      <table class="rank-table">
+        <thead>
+          <tr><th>#</th><th>Jogador</th><th>Traje</th><th>Pontos</th><th>Distância</th><th>Presentes</th></tr>
+        </thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: MISSIONS -->
+  <div class="overlay hidden" id="screenMissions">
+    <div class="card">
+      <div class="modal-head">
+        <h2>📜 Missões de Natal</h2>
+        <button class="close-x" data-close="screenMissions">✕</button>
+      </div>
+      <div id="missionsList"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 7: SETTINGS -->
+  <div class="overlay hidden" id="screenSettings">
+    <div class="card">
+      <div class="modal-head">
+        <h2>⚙️ Definições do Jogo</h2>
+        <button class="close-x" data-close="screenSettings">✕</button>
+      </div>
+      <div class="setting-row">
+        <div><strong>🎵 Música Natalícia</strong><div style="font-size:12px;color:#94a3b8;">Melodia festiva em tempo real</div></div>
+        <button class="toggle-btn" id="toggleMusic">LIGADA</button>
+      </div>
+      <div class="setting-row">
+        <div><strong>🔊 Efeitos Sonoros</strong><div style="font-size:12px;color:#94a3b8;">Passos, moedas, saltos e foguetão</div></div>
+        <button class="toggle-btn" id="toggleSfx">LIGADOS</button>
+      </div>
+      <div class="setting-row">
+        <div><strong>❄️ Partículas de Neve</strong><div style="font-size:12px;color:#94a3b8;">Intensidade da neve 3D</div></div>
+        <button class="toggle-btn" id="toggleSnow">ALTA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 8: GAME OVER -->
+  <div class="overlay hidden" id="screenGameOver">
+    <div class="card">
+      <div class="game-badge">Fim da Corrida</div>
+      <h1 class="logo-title" style="font-size:30px;">RESUMO DA MISSÃO</h1>
+      <p class="subtitle" id="goPlayerLine">Excelente esforço!</p>
+      <div class="res-grid">
+        <div class="res-box"><div class="k">Pontuação Final</div><div class="v" id="goScore">0</div></div>
+        <div class="res-box"><div class="k">Distância</div><div class="v" id="goDist" style="color:#38bdf8;">0m</div></div>
+        <div class="res-box"><div class="k">Moedas Ganhas</div><div class="v" id="goCoins" style="color:#facc15;">0</div></div>
+        <div class="res-box"><div class="k">Presentes</div><div class="v" id="goGifts" style="color:#fca5a5;">0</div></div>
+      </div>
+      <button class="btn-primary" id="btnRetry">🔄 JOGAR NOVAMENTE</button>
+      <div style="margin-top:10px;">
+        <button class="btn-secondary" id="btnGoMenu" style="width:100%;flex-direction:row;justify-content:center;">🏠 MENU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== SAFE STORAGE ==================== */
+  const memStore = {};
+  const Store = {
+    get(k, fallback) {
+      try {
+        const raw = localStorage.getItem(k);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return memStore[k] !== undefined ? memStore[k] : fallback;
+      }
+    },
+    set(k, v) {
+      memStore[k] = v;
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+  };
+
+  /* ==================== GAME CATALOGS ==================== */
+  const SUITS = [
+    { id: 'classic', name: 'Pai Natal Clássico', cost: 0, coat: '#dc2626', trim: '#ffffff', belt: '#1e293b', buckle: '#facc15', desc: 'O traje tradicional vermelho do Polo Norte.' },
+    { id: 'gold', name: 'Pai Natal Dourado', cost: 60, coat: '#d97706', trim: '#fef08a', belt: '#78350f', buckle: '#ffffff', desc: 'Edição real banhada a ouro natalício.' },
+    { id: 'winter', name: 'Guardião Ártico', cost: 140, coat: '#0284c7', trim: '#e0f2fe', belt: '#0f172a', buckle: '#38bdf8', desc: 'Casaco térmico azul-gelo das montanhas.' },
+    { id: 'magic', name: 'Feiticeiro Estelar', cost: 240, coat: '#7c3aed', trim: '#f5d0fe', belt: '#311042', buckle: '#facc15', desc: 'Manto arcano tecido com poeira de estrelas.' },
+    { id: 'cyber', name: 'Pai Natal Futurista', cost: 360, coat: '#0f172a', trim: '#22d3ee', belt: '#ec4899', buckle: '#22d3ee', desc: 'Armadura néon de alta velocidade.' }
+  ];
+
+  const ACCESSORIES = [
+    { id: 'none', name: 'Sem Acessório', cost: 0, desc: 'Visual clássico limpo.' },
+    { id: 'glasses', name: 'Óculos Árticos', cost: 45, desc: 'Lentes espelhadas anti-neve.' },
+    { id: 'crown', name: 'Gorro Real Dourado', cost: 95, desc: 'Coroa festiva no topo do gorro.' },
+    { id: 'jetpack', name: 'Mochila Propulsora', cost: 160, desc: 'Turbinas duplas nas costas.' }
+  ];
+
+  const WORLDS = [
+    { level: 1, name: 'Vila de Natal', startDist: 0, skyTop: '#08142e', skyBot: '#1e3a6e', ground: '#eef6ff', stripe: '#cbd5e1', accent: '#ef4444' },
+    { level: 2, name: 'Floresta Gelada', startDist: 450, skyTop: '#051e29', skyBot: '#0f4c5c', ground: '#e0f7fa', stripe: '#a5f3fc', accent: '#10b981' },
+    { level: 3, name: 'Montanhas de Gelo', startDist: 1000, skyTop: '#0b1026', skyBot: '#312e81', ground: '#ede9fe', stripe: '#c4b5fd', accent: '#818cf8' },
+    { level: 4, name: 'Oficina do Pai Natal', startDist: 1650, skyTop: '#240b18', skyBot: '#6b1d2f', ground: '#fff1f2', stripe: '#fecdd3', accent: '#f59e0b' },
+    { level: 5, name: 'Caminho do Polo Norte', startDist: 2400, skyTop: '#030712', skyBot: '#164e63', ground: '#f0fdf4', stripe: '#bbf7d0', accent: '#22d3ee' }
+  ];
+
+  const DEFAULT_MISSIONS = () => ([
+    { id: 'm_coins', title: 'Colecionador Dourado', desc: 'Recolher 50 moedas', target: 50, prog: 0, reward: 40, claimed: false },
+    { id: 'm_gifts', title: 'Salvador do Natal', desc: 'Recolher 20 presentes', target: 20, prog: 0, reward: 60, claimed: false },
+    { id: 'm_dodges', title: 'Reflexos de Rena', desc: 'Ultrapassar 25 obstáculos', target: 25, prog: 0, reward: 50, claimed: false },
+    { id: 'm_stars', title: 'Caçador de Estrelas', desc: 'Recolher 10 estrelas mágicas', target: 10, prog: 0, reward: 75, claimed: false },
+    { id: 'm_dist', title: 'Maratona Polar', desc: 'Percorrer 1.200m no total', target: 1200, prog: 0, reward: 90, claimed: false }
+  ]);
+
+  /* ==================== PERSISTENT RANKING & PLAYER PROFILE ==================== */
+  const RANKING_KEY = 'santa_run_3d_global_ranking_v1';
+  let globalRanking = Store.get(RANKING_KEY, [
+    { name: 'Duarte Polar', suit: 'Pai Natal Dourado', score: 4850, dist: 1420, gifts: 28 },
+    { name: 'Sofia Estrela', suit: 'Feiticeiro Estelar', score: 3620, dist: 1110, gifts: 21 },
+    { name: 'Elfo Veloz', suit: 'Guardião Ártico', score: 2490, dist: 790, gifts: 14 }
+  ]);
+
+  function freshProfile(name) {
+    return {
+      name: name,
+      coins: 0,
+      gifts: 0,
+      suit: 'classic',
+      accessory: 'none',
+      unlockedSuits: ['classic'],
+      unlockedAccessories: ['none'],
+      missions: DEFAULT_MISSIONS()
+    };
+  }
+
+  let hasRegisteredName = false;
+  let profile = freshProfile('');
+  let settings = { music: true, sfx: true, highSnow: true };
+
+  // Wardrobe live preview state (allows trying on any suit/accessory before buying!)
+  const wardrobePreview = {
+    suitId: 'classic',
+    accessoryId: 'none',
+    yaw: 0,
+    autoSpin: true,
+    manualSpinDir: 0,
+    dragging: false,
+    lastX: 0
+  };
+
+  /* ==================== PROCEDURAL WEB AUDIO ENGINE ==================== */
+  const Sound = {
+    ctx: null,
+    musicTimer: null,
+    noteIdx: 0,
+    melody: [
+      659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
+      659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
+      698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
+      659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
+    ],
+    ensure() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      } catch (e) {}
+    },
+    tone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
+      if (!settings.sfx && type !== 'music') return;
+      if (!settings.music && type === 'music') return;
+      this.ensure();
+      if (!this.ctx || !freq) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type === 'music' ? 'triangle' : type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (e) {}
+    },
+    startMusic() {
+      this.stopMusic();
+      this.musicTimer = setInterval(() => {
+        if (state.mode !== 'playing' || !settings.music) return;
+        const f = this.melody[this.noteIdx % this.melody.length];
+        this.noteIdx++;
+        if (f > 0) this.tone(f, 0.22, 'music', 0.045);
+      }, 240);
+    },
+    stopMusic() {
+      if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+    },
+    coin() { this.tone(987.77, 0.09, 'sine', 0.09, 1318.5); },
+    gift() { this.tone(523.25, 0.14, 'triangle', 0.11, 1046.5); },
+    jump() { this.tone(240, 0.18, 'sine', 0.09, 540); },
+    slide() { this.tone(320, 0.16, 'sawtooth', 0.05, 130); },
+    power() { this.tone(440, 0.28, 'triangle', 0.12, 880); },
+    crash() { this.tone(150, 0.35, 'sawtooth', 0.14, 48); }
+  };
+
+  /* ==================== 3D ENGINE & GAME STATE ==================== */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const state = {
+    mode: 'name', // name, menu, playing, paused, countdown, gameover, wardrobe
+    pausedFrom: null,
+    score: 0,
+    dist: 0,
+    runCoins: 0,
+    runGifts: 0,
+    speed: 26,
+    baseSpeed: 26,
+    worldIdx: 0,
+    lane: 0,
+    laneX: 0,
+    y: 0,
+    vy: 0,
+    isJumping: false,
+    slideTimer: 0,
+    flyTimer: 0,
+    safeLandingTimer: 0,
+    energy: 0,
+    powers: { magnet: 0, shield: 0, superJump: 0, speedBoost: 0, doubleCoins: 0 },
+    obstacles: [],
+    items: [],
+    particles: [],
+    floatingTexts: [],
+    snowflakes: [],
+    scenery: [],
+    spawnTimer: 0,
+    itemTimer: 0,
+    stepPhase: 0,
+    shake: 0,
+    hitFlash: 0
+  };
+
+  function initEnvironment() {
+    state.snowflakes = [];
+    for (let i = 0; i < 140; i++) {
+      state.snowflakes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.5 + Math.random() * 3.2,
+        vy: 35 + Math.random() * 75,
+        vx: -18 + Math.random() * 36
+      });
+    }
+    state.scenery = [];
+    for (let z = 10; z < 220; z += 14) {
+      state.scenery.push({ z, side: -1, kind: Math.random() > 0.35 ? 'tree' : 'house' });
+      state.scenery.push({ z: z + 7, side: 1, kind: Math.random() > 0.35 ? 'tree' : 'lamp' });
+    }
+  }
+  initEnvironment();
+
+  /* ==================== 3D PERSPECTIVE PROJECTION ==================== */
+  const FOV = 430;
+  const CAM_Y_BASE = 4.6;
+  const LANE_WIDTH = 2.6;
+
+  function project(x, y, z, camY) {
+    const dz = Math.max(0.5, z);
+    const scale = FOV / dz;
+    const sx = W * 0.5 + x * scale;
+    const sy = H * 0.56 - (y - camY) * scale;
+    return { sx, sy, scale };
+  }
+
+  /* ==================== SPAWNING OBSTACLES & ITEMS ==================== */
+  const GROUND_OBSTACLES = [
+    { type: 'snowman', h: 2.1, action: 'jump', label: 'Boneco de Neve' },
+    { type: 'tree_fallen', h: 1.4, action: 'jump', label: 'Árvore Caída' },
+    { type: 'gift_giant', h: 2.2, action: 'jump', label: 'Presente Gigante' },
+    { type: 'ice_block', h: 1.8, action: 'jump', label: 'Bloco de Gelo' },
+    { type: 'sleigh', h: 1.6, action: 'jump', label: 'Trenó Abandonado' },
+    { type: 'gingerbread', h: 2.0, action: 'jump', label: 'Boneco de Gengibre' },
+    { type: 'ice_tunnel', h: 3.4, action: 'slide', label: 'Túnel de Gelo (Desliza!)' },
+    { type: 'low_branch', h: 3.2, action: 'slide', label: 'Ramo Baixo (Desliza!)' },
+    { type: 'reindeer', h: 2.0, action: 'dodge', label: 'Rena a Atravessar' },
+    { type: 'ornament_ball', h: 2.1, action: 'dodge', label: 'Bola Gigante' }
+  ];
+
+  const AIR_OBSTACLES = [
+    { type: 'storm_cloud', y: 7.4, label: 'Nuvem de Tempestade' },
+    { type: 'ice_drone', y: 7.4, label: 'Drone de Gelo' },
+    { type: 'arctic_bird', y: 7.4, label: 'Ave Ártica' },
+    { type: 'ice_meteor', y: 7.4, label: 'Estrela Cadente Gelada' }
+  ];
+
+  function spawnWave() {
+    const isFlying = state.flyTimer > 0;
+    const lanes = [-1, 0, 1];
+    for (let i = lanes.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
+    }
+
+    if (isFlying) {
+      const count = Math.random() < 0.45 ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        const spec = AIR_OBSTACLES[Math.floor(Math.random() * AIR_OBSTACLES.length)];
+        state.obstacles.push({
+          lane: lanes[i],
+          x: lanes[i] * LANE_WIDTH,
+          y: spec.y,
+          z: 195 + i * 8,
+          aerial: true,
+          type: spec.type,
+          passed: false,
+          phase: Math.random() * 6.28
+        });
+      }
+      const openLane = lanes[count];
+      for (let k = 0; k < 5; k++) {
+        state.items.push({
+          lane: openLane,
+          x: openLane * LANE_WIDTH,
+          y: 7.5,
+          z: 190 + k * 7,
+          kind: k === 4 ? 'star' : 'coin',
+          rot: k * 0.5
+        });
+      }
+    } else {
+      const count = state.worldIdx >= 2 && Math.random() < 0.5 ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        const spec = GROUND_OBSTACLES[Math.floor(Math.random() * GROUND_OBSTACLES.length)];
+        state.obstacles.push({
+          lane: lanes[i],
+          x: lanes[i] * LANE_WIDTH,
+          y: 0,
+          z: 195 + i * 6,
+          aerial: false,
+          type: spec.type,
+          action: spec.action,
+          h: spec.h,
+          passed: false,
+          dir: Math.random() < 0.5 ? -1 : 1,
+          phase: Math.random() * 6.28
+        });
+      }
+      const itemLane = lanes[count];
+      const roll = Math.random();
+      if (roll < 0.14) {
+        const powerKinds = ['magnet', 'shield', 'superJump', 'speedBoost', 'rocket', 'doubleCoins'];
+        const pk = powerKinds[Math.floor(Math.random() * powerKinds.length)];
+        state.items.push({ lane: itemLane, x: itemLane * LANE_WIDTH, y: 1.2, z: 195, kind: 'power_' + pk, rot: 0 });
+      } else if (roll < 0.34) {
+        state.items.push({ lane: itemLane, x: itemLane * LANE_WIDTH, y: 1.1, z: 195, kind: 'gift', rot: 0 });
+      } else {
+        for (let k = 0; k < 4; k++) {
+          state.items.push({
+            lane: itemLane,
+            x: itemLane * LANE_WIDTH,
+            y: 1.1,
+            z: 192 + k * 6.5,
+            kind: (k === 3 && Math.random() < 0.25) ? 'star' : 'coin',
+            rot: k * 0.4
+          });
+        }
+      }
+    }
+  }
+
+  /* ==================== PARTICLES & FLOATING TEXT ==================== */
+  function addParticles(x, y, z, color, count = 12) {
+    for (let i = 0; i < count; i++) {
+      state.particles.push({
+        x, y, z,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 1.5 + Math.random() * 5,
+        vz: (Math.random() - 0.5) * 6,
+        life: 0.55 + Math.random() * 0.35,
+        color
+      });
+    }
+  }
+
+  function addFloatingText(text, color = '#fde047') {
+    state.floatingTexts.push({ text, color, yOff: 0, life: 1.0 });
+  }
+
+  /* ==================== UPDATE LOGIC ==================== */
+  function update(dt) {
+    const snowCount = settings.highSnow ? state.snowflakes.length : 45;
+    for (let i = 0; i < snowCount; i++) {
+      const s = state.snowflakes[i];
+      s.y += s.vy * dt;
+      s.x += s.vx * dt;
+      if (s.y > H) { s.y = -5; s.x = Math.random() * W; }
+      if (s.x < 0) s.x = W;
+      if (s.x > W) s.x = 0;
+    }
+
+    if (state.mode === 'wardrobe') {
+      if (wardrobePreview.autoSpin) wardrobePreview.yaw += dt * 1.15;
+      if (wardrobePreview.manualSpinDir !== 0) wardrobePreview.yaw += wardrobePreview.manualSpinDir * dt * 2.2;
+      return;
+    }
+
+    if (state.mode !== 'playing') {
+      return;
+    }
+
+    const boostMult = state.powers.speedBoost > 0 ? 1.32 : (state.flyTimer > 0 ? 1.28 : 1.0);
+    state.baseSpeed = Math.min(54, 26 + state.dist * 0.0085);
+    state.speed = state.baseSpeed * boostMult;
+    state.dist += state.speed * dt;
+    state.score += state.speed * dt * (state.powers.doubleCoins > 0 ? 2.5 : 1.5);
+
+    const distMission = profile.missions.find(m => m.id === 'm_dist');
+    if (distMission && !distMission.claimed) distMission.prog = Math.min(distMission.target, Math.floor(distMission.prog + state.speed * dt));
+
+    let newWorldIdx = 0;
+    for (let i = WORLDS.length - 1; i >= 0; i--) {
+      if (state.dist >= WORLDS[i].startDist) { newWorldIdx = i; break; }
+    }
+    if (newWorldIdx !== state.worldIdx) {
+      state.worldIdx = newWorldIdx;
+      addFloatingText(`🌍 ${WORLDS[newWorldIdx].name.toUpperCase()}!`, '#38bdf8');
+      Sound.power();
+    }
+
+    const targetX = state.lane * LANE_WIDTH;
+    state.laneX += (targetX - state.laneX) * Math.min(1, dt * 14);
+
+    if (state.flyTimer > 0) {
+      state.flyTimer -= dt;
+      state.y += (7.2 - state.y) * Math.min(1, dt * 6);
+      state.vy = 0;
+      state.isJumping = false;
+      state.slideTimer = 0;
+      if (Math.random() < 0.75) addParticles(state.laneX, state.y - 0.3, 6, '#f97316', 2);
+      if (state.flyTimer <= 0) {
+        state.flyTimer = 0;
+        state.safeLandingTimer = 1.6;
+        addFloatingText('🪂 DESCIDA SEGURA!', '#4ade80');
+      }
+    } else {
+      if (state.y > 0 || state.vy !== 0) {
+        const grav = state.y > 2.6 ? 19 : 34;
+        state.vy -= grav * dt;
+        state.y += state.vy * dt;
+        if (state.y <= 0) {
+          if (state.safeLandingTimer > 0.8) {
+            addParticles(state.laneX, 0.2, 6, '#ffffff', 14);
+          }
+          state.y = 0;
+          state.vy = 0;
+          state.isJumping = false;
+        }
+      }
+    }
+
+    if (state.safeLandingTimer > 0) state.safeLandingTimer = Math.max(0, state.safeLandingTimer - dt);
+    if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - dt);
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 18);
+    if (state.hitFlash > 0) state.hitFlash = Math.max(0, state.hitFlash - dt * 2.5);
+
+    for (const key of Object.keys(state.powers)) {
+      if (state.powers[key] > 0) state.powers[key] = Math.max(0, state.powers[key] - dt);
+    }
+
+    if (state.y === 0 && state.flyTimer <= 0) {
+      state.stepPhase += dt * state.speed * 0.55;
+      if (Math.random() < 0.3) addParticles(state.laneX, 0.1, 6, '#e2e8f0', 1);
+    }
+
+    for (const sc of state.scenery) {
+      sc.z -= state.speed * dt;
+      if (sc.z < 4) sc.z += 210;
+    }
+
+    state.spawnTimer -= dt * (state.speed / 26);
+    if (state.spawnTimer <= 0) {
+      spawnWave();
+      state.spawnTimer = Math.max(0.85, 1.55 - state.worldIdx * 0.1);
+    }
+
+    const playerZ = 6.5;
+    for (let i = state.obstacles.length - 1; i >= 0; i--) {
+      const o = state.obstacles[i];
+      o.z -= state.speed * dt;
+      o.phase += dt * 4;
+
+      if (o.type === 'reindeer' && o.z < 95) {
+        o.x += o.dir * 2.4 * dt;
+        if (o.x > LANE_WIDTH) o.dir = -1;
+        if (o.x < -LANE_WIDTH) o.dir = 1;
+      }
+
+      if (!o.passed && o.z < playerZ - 1.5) {
+        o.passed = true;
+        const dodgeM = profile.missions.find(m => m.id === 'm_dodges');
+        if (dodgeM && !dodgeM.claimed) dodgeM.prog = Math.min(dodgeM.target, dodgeM.prog + 1);
+      }
+
+      if (Math.abs(o.z - playerZ) < 1.25 && Math.abs(o.x - state.laneX) < 1.05) {
+        let hit = false;
+        if (o.aerial) {
+          if (state.flyTimer > 0 && Math.abs(state.y - o.y) < 1.4) hit = true;
+        } else {
+          if (state.flyTimer <= 0) {
+            if (o.action === 'slide') {
+              if (state.slideTimer <= 0 && state.y < 2.2) hit = true;
+            } else {
+              if (state.y < o.h - 0.35) hit = true;
+            }
+          }
+        }
+
+        if (hit) {
+          if (state.safeLandingTimer > 0) {
+            addParticles(o.x, 1, o.z, '#4ade80', 14);
+            state.obstacles.splice(i, 1);
+            continue;
+          } else if (state.powers.shield > 0) {
+            state.powers.shield = 0;
+            state.shake = 10;
+            addParticles(o.x, state.y + 1, o.z, '#38bdf8', 22);
+            addFloatingText('🛡️ ESCUDO SALVOU-TE!', '#38bdf8');
+            Sound.power();
+            state.obstacles.splice(i, 1);
+            continue;
+          } else if (state.powers.speedBoost > 0) {
+            state.shake = 8;
+            addParticles(o.x, state.y + 1, o.z, '#facc15', 20);
+            addFloatingText('⚡ IMPACTO DESTRUIDO!', '#facc15');
+            Sound.power();
+            state.obstacles.splice(i, 1);
+            continue;
+          } else {
+            triggerGameOver();
+            return;
+          }
+        }
+      }
+
+      if (o.z < 1) state.obstacles.splice(i, 1);
+    }
+
+    for (let i = state.items.length - 1; i >= 0; i--) {
+      const it = state.items[i];
+      it.z -= state.speed * dt;
+      it.rot += dt * 4;
+
+      if (state.powers.magnet > 0 && it.z < 48 && it.z > 2) {
+        it.x += (state.laneX - it.x) * Math.min(1, dt * 10);
+        it.y += ((state.y + 1.1) - it.y) * Math.min(1, dt * 10);
+      }
+
+      if (Math.abs(it.z - playerZ) < 1.55 && Math.abs(it.x - state.laneX) < 1.35 && Math.abs(it.y - (state.y + 1.0)) < 1.85) {
+        collectItem(it);
+        state.items.splice(i, 1);
+        continue;
+      }
+
+      if (it.z < 1) state.items.splice(i, 1);
+    }
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      p.life -= dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.yOff += 45 * dt;
+      ft.life -= dt * 1.1;
+      if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+    }
+
+    updateHUD();
+  }
+
+  function collectItem(it) {
+    const mult = state.powers.doubleCoins > 0 ? 2 : 1;
+    if (it.kind === 'coin') {
+      const val = 1 * mult;
+      state.runCoins += val;
+      profile.coins += val;
+      state.score += 25 * mult;
+      state.energy = Math.min(100, state.energy + 6);
+      Sound.coin();
+      addParticles(it.x, it.y, it.z, '#facc15', 8);
+      const m = profile.missions.find(x => x.id === 'm_coins');
+      if (m && !m.claimed) m.prog = Math.min(m.target, m.prog + val);
+    } else if (it.kind === 'gift') {
+      state.runGifts += 1;
+      profile.gifts += 1;
+      state.score += 150;
+      state.energy = Math.min(100, state.energy + 14);
+      Sound.gift();
+      addParticles(it.x, it.y, it.z, '#ef4444', 14);
+      addFloatingText('+150 🎁 PRESENTE!', '#fca5a5');
+      const m = profile.missions.find(x => x.id === 'm_gifts');
+      if (m && !m.claimed) m.prog = Math.min(m.target, m.prog + 1);
+    } else if (it.kind === 'star') {
+      state.score += 250;
+      state.energy = Math.min(100, state.energy + 25);
+      Sound.power();
+      addParticles(it.x, it.y, it.z, '#fde047', 16);
+      addFloatingText('⭐ ESTRELA +250!', '#fde047');
+      const m = profile.missions.find(x => x.id === 'm_stars');
+      if (m && !m.claimed) m.prog = Math.min(m.target, m.prog + 1);
+    } else if (it.kind.startsWith('power_')) {
+      const pType = it.kind.replace('power_', '');
+      Sound.power();
+      addParticles(it.x, it.y, it.z, '#38bdf8', 18);
+      if (pType === 'rocket') {
+        state.flyTimer = 7.5;
+        addFloatingText('🚀 FOGUETÃO DE NATAL!', '#fb923c');
+      } else if (pType === 'magnet') {
+        state.powers.magnet = 10;
+        addFloatingText('🧲 ÍMAN MÁGICO!', '#f43f5e');
+      } else if (pType === 'shield') {
+        state.powers.shield = 15;
+        addFloatingText('🛡️ ESCUDO DE NATAL!', '#38bdf8');
+      } else if (pType === 'superJump') {
+        state.powers.superJump = 10;
+        addFloatingText('🦘 SUPER SALTO!', '#a3e635');
+      } else if (pType === 'speedBoost') {
+        state.powers.speedBoost = 7;
+        addFloatingText('⚡ VELOCIDADE MÁGICA!', '#facc15');
+      } else if (pType === 'doubleCoins') {
+        state.powers.doubleCoins = 10;
+        addFloatingText('💰 MOEDAS A DOBRAR 2X!', '#fde047');
+      }
+    }
+  }
+
+  /* ==================== RENDERING 3D SCENE ==================== */
+  function render() {
+    const world = WORLDS[state.worldIdx];
+    const camY = CAM_Y_BASE + state.y * 0.72;
+
+    ctx.save();
+    if (state.shake > 0) {
+      ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+    }
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+    skyGrad.addColorStop(0, world.skyTop);
+    skyGrad.addColorStop(1, world.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const t = performance.now() * 0.001;
+    ctx.save();
+    ctx.globalAlpha = 0.24;
+    const aurGrad = ctx.createLinearGradient(0, H * 0.08, W, H * 0.34);
+    aurGrad.addColorStop(0, '#22d3ee');
+    aurGrad.addColorStop(0.5, '#34d399');
+    aurGrad.addColorStop(1, '#a855f7');
+    ctx.fillStyle = aurGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.26);
+    for (let x = 0; x <= W; x += 60) {
+      const wy = H * 0.20 + Math.sin(x * 0.006 + t) * 28 + Math.cos(x * 0.012 - t * 0.7) * 16;
+      ctx.lineTo(x, wy);
+    }
+    ctx.lineTo(W, H * 0.36);
+    ctx.lineTo(0, H * 0.36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = '#fef9c3';
+    ctx.beginPath();
+    ctx.arc(W * 0.82, H * 0.16, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    const horizon = project(0, 0, 210, camY);
+    const nearL = project(-45, 0, 2, camY);
+    const nearR = project(45, 0, 2, camY);
+    ctx.fillStyle = world.ground;
+    ctx.beginPath();
+    ctx.moveTo(0, horizon.sy);
+    ctx.lineTo(W, horizon.sy);
+    ctx.lineTo(nearR.sx, nearR.sy + 200);
+    ctx.lineTo(nearL.sx, nearL.sy + 200);
+    ctx.closePath();
+    ctx.fill();
+
+    const roadFarL = project(-4.4, 0, 210, camY);
+    const roadFarR = project(4.4, 0, 210, camY);
+    const roadNearL = project(-4.4, 0, 2, camY);
+    const roadNearR = project(4.4, 0, 2, camY);
+    const roadGrad = ctx.createLinearGradient(0, horizon.sy, 0, H);
+    roadGrad.addColorStop(0, '#334155');
+    roadGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = roadGrad;
+    ctx.beginPath();
+    ctx.moveTo(roadFarL.sx, roadFarL.sy);
+    ctx.lineTo(roadFarR.sx, roadFarR.sy);
+    ctx.lineTo(roadNearR.sx, roadNearR.sy);
+    ctx.lineTo(roadNearL.sx, roadNearL.sy);
+    ctx.closePath();
+    ctx.fill();
+
+    for (const divX of [-1.3, 1.3]) {
+      const f = project(divX, 0.02, 210, camY);
+      const n = project(divX, 0.02, 2, camY);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([16, 16]);
+      ctx.beginPath();
+      ctx.moveTo(f.sx, f.sy);
+      ctx.lineTo(n.sx, n.sy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const edgeX of [-4.4, 4.4]) {
+      const f = project(edgeX, 0.05, 210, camY);
+      const n = project(edgeX, 0.05, 2, camY);
+      ctx.strokeStyle = world.accent;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(f.sx, f.sy);
+      ctx.lineTo(n.sx, n.sy);
+      ctx.stroke();
+    }
+
+    const renderList = [];
+    for (const sc of state.scenery) renderList.push({ z: sc.z, draw: () => drawScenery(sc, camY) });
+    for (const o of state.obstacles) renderList.push({ z: o.z, draw: () => drawObstacle(o, camY) });
+    for (const it of state.items) renderList.push({ z: it.z, draw: () => drawItem(it, camY) });
+    for (const p of state.particles) renderList.push({ z: p.z, draw: () => drawParticle(p, camY) });
+
+    const santaZ = state.mode === 'wardrobe' ? 6.8 : 6.5;
+    const santaX = state.mode === 'wardrobe' ? getWardrobeSantaX() : state.laneX;
+    const santaY = state.mode === 'wardrobe' ? 0.55 : state.y;
+    const santaSuitId = state.mode === 'wardrobe' ? wardrobePreview.suitId : profile.suit;
+    const santaAccId = state.mode === 'wardrobe' ? wardrobePreview.accessoryId : profile.accessory;
+    const santaYaw = state.mode === 'wardrobe' ? Math.sin(wardrobePreview.yaw) : 0;
+
+    renderList.push({ z: santaZ, draw: () => drawSanta3D(santaX, santaY, santaZ, camY, santaSuitId, santaAccId, santaYaw, state.mode === 'wardrobe') });
+
+    renderList.sort((a, b) => b.z - a.z);
+    for (const obj of renderList) obj.draw();
+
+    if (state.mode === 'playing' && (state.flyTimer > 0 || state.powers.speedBoost > 0)) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2;
+        const r1 = Math.min(W, H) * 0.36;
+        const r2 = Math.min(W, H) * 0.56;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 + Math.cos(ang) * r1, H * 0.5 + Math.sin(ang) * r1);
+        ctx.lineTo(W * 0.5 + Math.cos(ang) * r2, H * 0.5 + Math.sin(ang) * r2);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    const snowCount = settings.highSnow ? state.snowflakes.length : 45;
+    for (let i = 0; i < snowCount; i++) {
+      const s = state.snowflakes[i];
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.textAlign = 'center';
+    for (const ft of state.floatingTexts) {
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.font = '900 20px system-ui, sans-serif';
+      ctx.fillStyle = ft.color;
+      ctx.shadowColor = 'rgba(0,0,0,0.8)';
+      ctx.shadowBlur = 8;
+      ctx.fillText(ft.text, W * 0.5, H * 0.34 - ft.yOff);
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+
+    if (state.hitFlash > 0) {
+      ctx.fillStyle = `rgba(239, 68, 68, ${state.hitFlash * 0.45})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+  }
+
+  function getWardrobeSantaX() {
+    if (W <= 820) return 0;
+    // Place on the left open stage area beside the right wardrobe card
+    return -2.15;
+  }
+
+  function drawScenery(sc, camY) {
+    const x = sc.side * 6.8;
+    const p = project(x, 0, sc.z, camY);
+    const s = p.scale;
+    if (s < 1.5) return;
+
+    if (sc.kind === 'tree') {
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(p.sx - 0.16 * s, p.sy - 0.7 * s, 0.32 * s, 0.7 * s);
+      const tiers = [
+        { y0: 0.6, h: 1.5, w: 1.25, c: '#15803d' },
+        { y0: 1.5, h: 1.4, w: 0.98, c: '#16a34a' },
+        { y0: 2.3, h: 1.2, w: 0.68, c: '#22c55e' }
+      ];
+      for (const tr of tiers) {
+        ctx.fillStyle = tr.c;
+        ctx.beginPath();
+        ctx.moveTo(p.sx, p.sy - (tr.y0 + tr.h) * s);
+        ctx.lineTo(p.sx - tr.w * s, p.sy - tr.y0 * s);
+        ctx.lineTo(p.sx + tr.w * s, p.sy - tr.y0 * s);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (sc.kind === 'house') {
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(p.sx - 1.3 * s, p.sy - 1.8 * s, 2.6 * s, 1.8 * s);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(p.sx - 0.8 * s, p.sy - 1.2 * s, 0.55 * s, 0.55 * s);
+      ctx.fillRect(p.sx + 0.25 * s, p.sy - 1.2 * s, 0.55 * s, 0.55 * s);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(p.sx, p.sy - 2.9 * s);
+      ctx.lineTo(p.sx - 1.55 * s, p.sy - 1.8 * s);
+      ctx.lineTo(p.sx + 1.55 * s, p.sy - 1.8 * s);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(p.sx - 0.08 * s, p.sy - 2.4 * s, 0.16 * s, 2.4 * s);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy - 2.45 * s, 0.28 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawObstacle(o, camY) {
+    const p = project(o.x, o.y, o.z, camY);
+    const s = p.scale;
+    if (s < 1.5) return;
+
+    const sh = project(o.x, 0.02, o.z, camY);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(sh.sx, sh.sy, 0.95 * sh.scale, 0.3 * sh.scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (o.aerial) {
+      if (o.type === 'storm_cloud') {
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(p.sx - 0.55 * s, p.sy, 0.55 * s, 0, Math.PI * 2);
+        ctx.arc(p.sx + 0.55 * s, p.sy, 0.55 * s, 0, Math.PI * 2);
+        ctx.arc(p.sx, p.sy - 0.35 * s, 0.7 * s, 0, Math.PI * 2);
+        ctx.fill();
+        if (Math.sin(o.phase * 3) > 0.3) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(p.sx, p.sy + 0.2 * s);
+          ctx.lineTo(p.sx - 0.25 * s, p.sy + 0.85 * s);
+          ctx.lineTo(p.sx + 0.15 * s, p.sy + 1.35 * s);
+          ctx.stroke();
+        }
+      } else if (o.type === 'ice_drone') {
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.ellipse(p.sx, p.sy, 0.85 * s, 0.42 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, 0.22 * s, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (o.type === 'arctic_bird') {
+        const wing = Math.sin(o.phase * 3) * 0.45 * s;
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = Math.max(2, 0.16 * s);
+        ctx.beginPath();
+        ctx.moveTo(p.sx - 0.9 * s, p.sy - wing);
+        ctx.lineTo(p.sx, p.sy);
+        ctx.lineTo(p.sx + 0.9 * s, p.sy - wing);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, 0.65 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
+    if (o.type === 'snowman') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(p.sx, p.sy - 0.6 * s, 0.65 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.sx, p.sy - 1.55 * s, 0.45 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.moveTo(p.sx, p.sy - 1.55 * s); ctx.lineTo(p.sx + 0.42 * s, p.sy - 1.5 * s); ctx.lineTo(p.sx, p.sy - 1.42 * s); ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(p.sx - 0.42 * s, p.sy - 1.15 * s, 0.84 * s, 0.18 * s);
+    } else if (o.type === 'gift_giant') {
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(p.sx - 0.85 * s, p.sy - 1.85 * s, 1.7 * s, 1.85 * s);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(p.sx - 0.16 * s, p.sy - 1.85 * s, 0.32 * s, 1.85 * s);
+      ctx.fillRect(p.sx - 0.85 * s, p.sy - 1.05 * s, 1.7 * s, 0.28 * s);
+    } else if (o.type === 'ice_tunnel' || o.type === 'low_branch') {
+      ctx.fillStyle = o.type === 'ice_tunnel' ? '#38bdf8' : '#78350f';
+      ctx.fillRect(p.sx - 1.15 * s, p.sy - 3.1 * s, 0.26 * s, 3.1 * s);
+      ctx.fillRect(p.sx + 0.89 * s, p.sy - 3.1 * s, 0.26 * s, 3.1 * s);
+      ctx.fillStyle = o.type === 'ice_tunnel' ? '#7dd3fc' : '#15803d';
+      ctx.fillRect(p.sx - 1.25 * s, p.sy - 3.1 * s, 2.5 * s, 1.45 * s);
+      ctx.fillStyle = '#fde047';
+      ctx.font = `900 ${Math.max(9, Math.floor(0.32 * s))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('↓ DESLIZA', p.sx, p.sy - 2.25 * s);
+    } else if (o.type === 'reindeer') {
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(p.sx - 0.75 * s, p.sy - 1.35 * s, 1.5 * s, 0.75 * s);
+      ctx.fillRect(p.sx - 0.6 * s, p.sy - 0.65 * s, 0.2 * s, 0.65 * s);
+      ctx.fillRect(p.sx + 0.4 * s, p.sy - 0.65 * s, 0.2 * s, 0.65 * s);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(p.sx + 0.82 * s, p.sy - 1.35 * s, 0.16 * s, 0, Math.PI * 2); ctx.fill();
+    } else if (o.type === 'ornament_ball') {
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath(); ctx.arc(p.sx, p.sy - 0.95 * s, 0.95 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.sx, p.sy - 0.95 * s, 0.6 * s, 0, Math.PI); ctx.stroke();
+    } else {
+      ctx.fillStyle = o.type === 'ice_block' ? '#7dd3fc' : (o.type === 'gingerbread' ? '#b45309' : '#166534');
+      ctx.fillRect(p.sx - 0.95 * s, p.sy - 1.45 * s, 1.9 * s, 1.45 * s);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(p.sx - 0.95 * s, p.sy - 1.55 * s, 1.9 * s, 0.22 * s);
+    }
+  }
+
+  function drawItem(it, camY) {
+    const bob = Math.sin(it.rot) * 0.18;
+    const p = project(it.x, it.y + bob, it.z, camY);
+    const s = p.scale;
+    if (s < 1.5) return;
+
+    if (it.kind === 'coin') {
+      const rx = Math.max(0.14, Math.abs(Math.cos(it.rot)) * 0.45);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.ellipse(p.sx, p.sy, rx * s, 0.45 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (it.kind === 'gift') {
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(p.sx - 0.48 * s, p.sy - 0.48 * s, 0.96 * s, 0.96 * s);
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(p.sx - 0.1 * s, p.sy - 0.48 * s, 0.2 * s, 0.96 * s);
+      ctx.fillRect(p.sx - 0.48 * s, p.sy - 0.1 * s, 0.96 * s, 0.2 * s);
+    } else if (it.kind === 'star') {
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = (i % 2 === 0 ? 0.58 : 0.26) * s;
+        const a = it.rot + (i * Math.PI) / 5;
+        const vx = p.sx + Math.cos(a) * r;
+        const vy = p.sy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.beginPath(); ctx.arc(p.sx, p.sy, 0.65 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.max(12, Math.floor(0.65 * s))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const icons = { power_rocket: '🚀', power_magnet: '🧲', power_shield: '🛡️', power_superJump: '🦘', power_speedBoost: '⚡', power_doubleCoins: '2X' };
+      ctx.fillText(icons[it.kind] || '✨', p.sx, p.sy);
+      ctx.textBaseline = 'alphabetic';
+    }
+  }
+
+  function drawParticle(pt, camY) {
+    const p = project(pt.x, pt.y, pt.z, camY);
+    if (p.scale < 1) return;
+    ctx.globalAlpha = Math.max(0, pt.life);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, 0.14 * p.scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSanta3D(x, y, z, camY, suitId, accessoryId, yawFactor = 0, isShowcase = false) {
+    const suit = SUITS.find(s => s.id === suitId) || SUITS[0];
+    const p = project(x, y, z, camY);
+    // Durante o voo do foguetão, o Pai Natal fica mais pequeno para libertar
+    // espaço visual e permitir antecipar melhor os obstáculos à frente.
+    const flightScale = (state.flyTimer > 0 && !isShowcase) ? 0.68 : 1.0;
+    const s = p.scale * (isShowcase ? 1.16 : flightScale);
+    const isSliding = state.slideTimer > 0 && state.flyTimer <= 0 && !isShowcase;
+    const hScale = isSliding ? 0.55 : 1.0;
+
+    // Pedestal ring & spotlight in Wardrobe showcase
+    if (isShowcase) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(p.sx, p.sy - 1.1 * s, 0.1 * s, p.sx, p.sy - 1.1 * s, 2.2 * s);
+      grad.addColorStop(0, 'rgba(250, 204, 21, 0.24)');
+      grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy - 1.1 * s, 2.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(p.sx, p.sy, 1.15 * s, 0.36 * s, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Ground shadow
+    const sh = project(x, 0.02, z, camY);
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    ctx.beginPath();
+    ctx.ellipse(sh.sx, sh.sy, 0.78 * sh.scale, 0.25 * sh.scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Shield or Safe Landing Aura
+    if (state.powers.shield > 0 || state.safeLandingTimer > 0) {
+      ctx.strokeStyle = state.safeLandingTimer > 0 ? '#4ade80' : '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy - 1.15 * s * hScale, 1.35 * s, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const turnShift = yawFactor * 0.22 * s;
+    const widthSquash = Math.max(0.68, Math.cos(yawFactor * 0.7));
+
+    // Jetpack Accessory or Active Rocket
+    if (accessoryId === 'jetpack' || state.flyTimer > 0) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(p.sx - 0.65 * s * widthSquash - turnShift * 0.4, p.sy - 1.65 * s * hScale, 0.28 * s, 0.85 * s * hScale);
+      ctx.fillRect(p.sx + 0.37 * s * widthSquash - turnShift * 0.4, p.sy - 1.65 * s * hScale, 0.28 * s, 0.85 * s * hScale);
+      if (state.flyTimer > 0) {
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(p.sx - 0.51 * s * widthSquash, p.sy - 0.75 * s, 0.22 * s, 0, Math.PI * 2);
+        ctx.arc(p.sx + 0.51 * s * widthSquash, p.sy - 0.75 * s, 0.22 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Legs
+    const swing = (state.y === 0 && !isSliding && state.mode === 'playing') ? Math.sin(state.stepPhase) * 0.24 * s : 0;
+    ctx.fillStyle = suit.coat;
+    ctx.fillRect(p.sx - 0.38 * s * widthSquash, p.sy - 0.75 * s * hScale + swing, 0.28 * s, 0.55 * s * hScale);
+    ctx.fillRect(p.sx + 0.10 * s * widthSquash, p.sy - 0.75 * s * hScale - swing, 0.28 * s, 0.55 * s * hScale);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(p.sx - 0.42 * s * widthSquash, p.sy - 0.24 * s * hScale + swing, 0.34 * s, 0.24 * s * hScale);
+    ctx.fillRect(p.sx + 0.08 * s * widthSquash, p.sy - 0.24 * s * hScale - swing, 0.34 * s, 0.24 * s * hScale);
+
+    // Torso Coat
+    const bodyW = 1.16 * s * widthSquash;
+    ctx.fillStyle = suit.coat;
+    ctx.beginPath();
+    ctx.roundRect(p.sx - bodyW * 0.5, p.sy - 1.72 * s * hScale, bodyW, 1.05 * s * hScale, 0.22 * s);
+    ctx.fill();
+
+    // Trim & Belt
+    ctx.fillStyle = suit.trim;
+    ctx.fillRect(p.sx - 0.1 * s * widthSquash + turnShift, p.sy - 1.72 * s * hScale, 0.2 * s * widthSquash, 1.05 * s * hScale);
+    ctx.fillStyle = suit.belt;
+    ctx.fillRect(p.sx - bodyW * 0.5, p.sy - 1.18 * s * hScale, bodyW, 0.2 * s);
+    ctx.fillStyle = suit.buckle;
+    ctx.fillRect(p.sx - 0.16 * s * widthSquash + turnShift, p.sy - 1.22 * s * hScale, 0.32 * s * widthSquash, 0.28 * s);
+
+    // Arms
+    const waveArm = isShowcase ? Math.sin(performance.now() * 0.005) * 0.18 * s : 0;
+    ctx.fillStyle = suit.coat;
+    ctx.fillRect(p.sx - 0.8 * s * widthSquash, p.sy - 1.62 * s * hScale - swing * 0.7, 0.24 * s, 0.72 * s * hScale);
+    ctx.fillRect(p.sx + 0.56 * s * widthSquash, p.sy - 1.62 * s * hScale + swing * 0.7 + waveArm, 0.24 * s, 0.72 * s * hScale);
+
+    // Head & Beard
+    const headX = p.sx + turnShift;
+    const headY = p.sy - 2.02 * s * hScale;
+    ctx.fillStyle = '#fed7aa';
+    ctx.beginPath();
+    ctx.arc(headX, headY, 0.36 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(headX, headY + 0.14 * s, 0.36 * s, 0, Math.PI);
+    ctx.fill();
+
+    if (accessoryId === 'glasses') {
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(headX - 0.28 * s, headY - 0.08 * s, 0.24 * s, 0.14 * s);
+      ctx.fillRect(headX + 0.04 * s, headY - 0.08 * s, 0.24 * s, 0.14 * s);
+    }
+
+    // Santa Hat
+    ctx.fillStyle = suit.coat;
+    ctx.beginPath();
+    ctx.moveTo(headX - 0.38 * s, headY - 0.2 * s);
+    ctx.lineTo(headX + 0.38 * s, headY - 0.2 * s);
+    ctx.lineTo(headX + 0.15 * s, headY - 0.78 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = suit.trim;
+    ctx.fillRect(headX - 0.4 * s, headY - 0.26 * s, 0.8 * s, 0.14 * s);
+    ctx.beginPath();
+    ctx.arc(headX + 0.18 * s, headY - 0.8 * s, 0.13 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (accessoryId === 'crown') {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(headX - 0.26 * s, headY - 0.32 * s);
+      ctx.lineTo(headX - 0.18 * s, headY - 0.56 * s);
+      ctx.lineTo(headX, headY - 0.38 * s);
+      ctx.lineTo(headX + 0.18 * s, headY - 0.56 * s);
+      ctx.lineTo(headX + 0.26 * s, headY - 0.32 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  /* ==================== CONTROLS (KEYBOARD + TOUCH SWIPE) ==================== */
+  function moveLeft() { if (state.mode === 'playing' && state.lane > -1) state.lane--; }
+  function moveRight() { if (state.mode === 'playing' && state.lane < 1) state.lane++; }
+  function doJump() {
+    if (state.mode !== 'playing' || state.flyTimer > 0) return;
+    if (state.y === 0) {
+      state.vy = state.powers.superJump > 0 ? 18.5 : 14.2;
+      state.isJumping = true;
+      state.slideTimer = 0;
+      Sound.jump();
+    }
+  }
+  function doSlide() {
+    if (state.mode !== 'playing' || state.flyTimer > 0) return;
+    state.slideTimer = 0.72;
+    if (state.y > 0) state.vy = -22;
+    Sound.slide();
+  }
+  function activateEnergyRocket() {
+    if (state.mode !== 'playing') return;
+    if (state.energy >= 100 && state.flyTimer <= 0) {
+      state.energy = 0;
+      state.flyTimer = 7.5;
+      Sound.power();
+      addFloatingText('🚀 TURBO FOGUETÃO ATIVADO!', '#facc15');
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (state.mode !== 'playing') return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft();
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight();
+    else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') doJump();
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') doSlide();
+    else if (e.code === 'Space') { e.preventDefault(); activateEnergyRocket(); }
+  });
+
+  let touchStartX = 0, touchStartY = 0;
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 0) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', (e) => {
+    if (state.mode !== 'playing' || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) {
+      activateEnergyRocket();
+      return;
+    }
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) moveLeft(); else moveRight();
+    } else {
+      if (dy < 0) doJump(); else doSlide();
+    }
+  }, { passive: true });
+
+  document.getElementById('energyWrap').addEventListener('click', activateEnergyRocket);
+
+  /* ==================== MANDATORY NAME GATE ==================== */
+  function requireNameAlert(msg) {
+    const inp = document.getElementById('playerNameInput');
+    const banner = document.getElementById('nameAlertBanner');
+    const alertText = document.getElementById('nameAlertText');
+    alertText.innerHTML = `<strong>ALERTA — NOME OBRIGATÓRIO:</strong> ${msg || 'Tens de escrever o teu nome para o jogo funcionar e começar!'}`;
+    banner.classList.add('urgent');
+    inp.classList.remove('error');
+    void inp.offsetWidth;
+    inp.classList.add('error');
+    inp.focus();
+    Sound.crash();
+  }
+
+  function hasValidName() {
+    return hasRegisteredName && typeof profile.name === 'string' && profile.name.trim().length >= 2;
+  }
+
+  /* ==================== RUN FLOW & GAME OVER ==================== */
+  function startRun() {
+    if (!hasValidName()) {
+      state.mode = 'name';
+      showOverlay('screenName');
+      requireNameAlert('Sem nome registado o jogo não arranca. Escreve o teu nome (mínimo 2 letras).');
+      return;
+    }
+
+    hideAllOverlays();
+    state.score = 0;
+    state.dist = 0;
+    state.runCoins = 0;
+    state.runGifts = 0;
+    state.worldIdx = 0;
+    state.lane = 0;
+    state.laneX = 0;
+    state.y = 0;
+    state.vy = 0;
+    state.slideTimer = 0;
+    state.flyTimer = 0;
+    state.safeLandingTimer = 0;
+    state.energy = 0;
+    state.powers = { magnet: 0, shield: 0, superJump: 0, speedBoost: 0, doubleCoins: 0 };
+    state.obstacles = [];
+    state.items = [];
+    state.particles = [];
+    state.floatingTexts = [];
+    state.spawnTimer = 0.6;
+
+    document.getElementById('hud').style.display = 'block';
+    updateHUD();
+    startCountdown(() => {
+      state.mode = 'playing';
+      Sound.startMusic();
+    });
+  }
+
+  function startCountdown(onDone) {
+    state.mode = 'countdown';
+    const ov = document.getElementById('countdownOverlay');
+    const txt = document.getElementById('countdownText');
+    ov.style.display = 'flex';
+    let count = 3;
+    txt.textContent = count;
+    const iv = setInterval(() => {
+      count--;
+      if (count > 0) {
+        txt.textContent = count;
+      } else if (count === 0) {
+        txt.textContent = 'VAI!';
+      } else {
+        clearInterval(iv);
+        ov.style.display = 'none';
+        onDone();
+      }
+    }, 520);
+  }
+
+  function triggerGameOver() {
+    state.mode = 'gameover';
+    state.shake = 16;
+    state.hitFlash = 1.0;
+    Sound.stopMusic();
+    Sound.crash();
+    document.getElementById('hud').style.display = 'none';
+
+    const finalScore = Math.floor(state.score);
+    const finalDist = Math.floor(state.dist);
+    const suitObj = SUITS.find(s => s.id === profile.suit) || SUITS[0];
+
+    if (finalScore > 0 && hasValidName()) {
+      globalRanking.push({
+        name: profile.name,
+        suit: suitObj.name,
+        score: finalScore,
+        dist: finalDist,
+        gifts: state.runGifts
+      });
+      globalRanking.sort((a, b) => b.score - a.score);
+      globalRanking = globalRanking.slice(0, 15);
+      Store.set(RANKING_KEY, globalRanking);
+    }
+
+    updatePlayerChip();
+    document.getElementById('goPlayerLine').textContent = `${profile.name} • ${WORLDS[state.worldIdx].name}`;
+    document.getElementById('goScore').textContent = finalScore.toLocaleString('pt-PT');
+    document.getElementById('goDist').textContent = `${finalDist}m`;
+    document.getElementById('goCoins').textContent = `+${state.runCoins}`;
+    document.getElementById('goGifts').textContent = state.runGifts;
+    showOverlay('screenGameOver');
+  }
+
+  /* ==================== UI & MODALS ==================== */
+  function hideAllOverlays() {
+    document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
+  }
+  function showOverlay(id) {
+    hideAllOverlays();
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function updatePlayerChip() {
+    document.getElementById('chipName').textContent = profile.name;
+    document.getElementById('chipCoins').textContent = profile.coins;
+    document.getElementById('wardrobeCoins').textContent = profile.coins;
+    document.getElementById('menuWelcomeBadge').textContent = `Jogador: ${profile.name}`;
+  }
+
+  function updateHUD() {
+    document.getElementById('hudWorld').textContent = `NÍVEL ${WORLDS[state.worldIdx].level} • ${WORLDS[state.worldIdx].name}`;
+    document.getElementById('hudScore').textContent = Math.floor(state.score).toLocaleString('pt-PT');
+    document.getElementById('hudDist').textContent = `${Math.floor(state.dist)}m`;
+    document.getElementById('hudCoins').textContent = profile.coins;
+    document.getElementById('hudGifts').textContent = state.runGifts;
+
+    const pct = Math.floor(state.energy);
+    document.getElementById('energyPct').textContent = `${pct}%`;
+    document.getElementById('energyFill').style.width = `${pct}%`;
+    document.getElementById('energyWrap').classList.toggle('ready', pct >= 100);
+
+    const pList = document.getElementById('activePowersList');
+    pList.innerHTML = '';
+    const labels = {
+      fly: ['🚀 Foguetão Aéreo', state.flyTimer],
+      safe: ['🪂 Aterragem Segura', state.safeLandingTimer],
+      magnet: ['🧲 Íman Mágico', state.powers.magnet],
+      shield: ['🛡️ Escudo Ativo', state.powers.shield],
+      superJump: ['🦘 Super Salto', state.powers.superJump],
+      speedBoost: ['⚡ Velocidade', state.powers.speedBoost],
+      doubleCoins: ['💰 Moedas 2X', state.powers.doubleCoins]
+    };
+    for (const [, [lbl, rem]] of Object.entries(labels)) {
+      if (rem > 0) {
+        const div = document.createElement('div');
+        div.className = 'power-pill';
+        div.innerHTML = `<span>${lbl}</span><span style="margin-left:auto;color:#fde047;">${rem.toFixed(1)}s</span>`;
+        pList.appendChild(div);
+      }
+    }
+  }
+
+  function confirmPlayerName() {
+    const inp = document.getElementById('playerNameInput');
+    const raw = inp.value.trim();
+    if (raw.length < 2) {
+      requireNameAlert('Tens de escrever pelo menos 2 caracteres no teu nome para o jogo funcionar!');
+      return;
+    }
+    hasRegisteredName = true;
+    profile = freshProfile(raw);
+    wardrobePreview.suitId = profile.suit;
+    wardrobePreview.accessoryId = profile.accessory;
+    inp.classList.remove('error');
+    updatePlayerChip();
+    document.getElementById('playerChip').style.display = 'flex';
+    state.mode = 'menu';
+    showOverlay('screenMenu');
+    Sound.coin();
+  }
+
+  document.getElementById('btnConfirmName').addEventListener('click', confirmPlayerName);
+  document.getElementById('playerNameInput').addEventListener('input', (e) => {
+    const inp = e.target;
+    if (inp.value.trim().length >= 2) {
+      inp.classList.remove('error');
+      document.getElementById('nameAlertBanner').classList.remove('urgent');
+      document.getElementById('nameAlertText').innerHTML = `<strong>NOME PRONTO:</strong> Clica em <em>Confirmar Nome e Entrar</em> para começar do zero!`;
+    }
+  });
+  document.getElementById('playerNameInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') confirmPlayerName();
+  });
+
+  document.getElementById('btnChangePlayer').addEventListener('click', () => {
+    Sound.stopMusic();
+    hasRegisteredName = false;
+    profile = freshProfile('');
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('playerChip').style.display = 'none';
+    document.getElementById('playerNameInput').value = '';
+    state.mode = 'name';
+    showOverlay('screenName');
+    requireNameAlert('Introduz o nome do novo jogador para iniciar do zero.');
+  });
+
+  document.getElementById('btnStartRun').addEventListener('click', startRun);
+  document.getElementById('btnRetry').addEventListener('click', startRun);
+  document.getElementById('btnGoMenu').addEventListener('click', () => {
+    if (!hasValidName()) {
+      state.mode = 'name';
+      showOverlay('screenName');
+      requireNameAlert('É obrigatório ter um nome válido para aceder ao menu.');
+      return;
+    }
+    state.mode = 'menu';
+    showOverlay('screenMenu');
+  });
+
+  // Desenha o Pai Natal no palco do vestiário e atualiza-o em tempo real.
+  const wardrobeCanvas = document.getElementById('wardrobePreviewCanvas');
+  const wardrobeCtx = wardrobeCanvas.getContext('2d');
+
+  function drawWardrobeSanta() {
+    const rect = wardrobeCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.round(rect.width * dpr);
+    const ch = Math.round(rect.height * dpr);
+    if (wardrobeCanvas.width !== cw || wardrobeCanvas.height !== ch) {
+      wardrobeCanvas.width = cw;
+      wardrobeCanvas.height = ch;
+    }
+
+    const c = wardrobeCtx;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, rect.width, rect.height);
+
+    const suit = SUITS.find(x => x.id === wardrobePreview.suitId) || SUITS[0];
+    const accessory = ACCESSORIES.find(x => x.id === wardrobePreview.accessoryId) || ACCESSORIES[0];
+    const cx = rect.width * 0.5;
+    const floorY = rect.height * 0.80;
+    const scale = Math.min(rect.width / 330, rect.height / 440, 1.05);
+    const facing = Math.cos(wardrobePreview.yaw);
+    const sideScale = Math.max(0.34, Math.abs(facing));
+
+    // Sombra e pequeno pedestal.
+    c.save();
+    c.translate(cx, floorY);
+    c.scale(scale, scale);
+    c.fillStyle = 'rgba(0,0,0,.35)';
+    c.beginPath(); c.ellipse(0, 5, 83, 15, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(250,204,21,.22)';
+    c.beginPath(); c.ellipse(0, 4, 65, 9, 0, 0, Math.PI * 2); c.fill();
+
+    c.save();
+    c.scale(sideScale, 1);
+    const backView = facing < 0;
+
+    // Mochila propulsora visível atrás do corpo.
+    if (accessory.id === 'jetpack') {
+      c.fillStyle = '#64748b';
+      roundedRect(-55, -205, 25, 82, 9); c.fill();
+      roundedRect(30, -205, 25, 82, 9); c.fill();
+      c.fillStyle = '#38bdf8';
+      c.fillRect(-50, -128, 15, 10);
+      c.fillRect(35, -128, 15, 10);
+      c.fillStyle = '#94a3b8';
+      c.fillRect(-52, -194, 19, 52);
+      c.fillRect(33, -194, 19, 52);
+    }
+
+    // Pernas e botas.
+    c.fillStyle = '#172033';
+    roundedRect(-38, -112, 29, 82, 12); c.fill();
+    roundedRect(9, -112, 29, 82, 12); c.fill();
+    c.fillStyle = '#111827';
+    roundedRect(-46, -43, 42, 18, 8); c.fill();
+    roundedRect(5, -43, 42, 18, 8); c.fill();
+    c.fillStyle = suit.trim;
+    c.fillRect(-38, -116, 29, 12);
+    c.fillRect(9, -116, 29, 12);
+
+    // Braços.
+    c.save();
+    c.translate(-48, -208); c.rotate(0.12);
+    c.fillStyle = suit.coat; roundedRect(-13, 0, 27, 105, 13); c.fill();
+    c.fillStyle = suit.trim; roundedRect(-14, 88, 29, 20, 9); c.fill();
+    c.fillStyle = '#f1c7a5'; c.beginPath(); c.arc(0, 112, 12, 0, Math.PI*2); c.fill();
+    c.restore();
+    c.save();
+    c.translate(48, -208); c.rotate(-0.12);
+    c.fillStyle = suit.coat; roundedRect(-14, 0, 28, 105, 13); c.fill();
+    c.fillStyle = suit.trim; roundedRect(-15, 88, 30, 20, 9); c.fill();
+    c.fillStyle = '#f1c7a5'; c.beginPath(); c.arc(0, 112, 12, 0, Math.PI*2); c.fill();
+    c.restore();
+
+    // Casaco.
+    c.fillStyle = suit.coat;
+    c.beginPath();
+    c.moveTo(-43, -252); c.quadraticCurveTo(-65, -245, -61, -205);
+    c.lineTo(-49, -112); c.quadraticCurveTo(0, -94, 49, -112);
+    c.lineTo(61, -205); c.quadraticCurveTo(65, -245, 43, -252);
+    c.quadraticCurveTo(0, -269, -43, -252); c.fill();
+    c.fillStyle = suit.trim;
+    c.beginPath(); c.ellipse(0, -115, 51, 13, 0, 0, Math.PI*2); c.fill();
+    c.fillRect(-7, -250, 14, 132);
+    c.fillStyle = suit.belt;
+    c.fillRect(-54, -160, 108, 19);
+    c.fillStyle = suit.buckle;
+    c.fillRect(-11, -163, 22, 25);
+    c.fillStyle = '#fef3c7';
+    c.fillRect(-6, -158, 12, 15);
+
+    // Mochila propulsora: visível de forma clara quando se roda o Pai Natal para trás.
+    if (accessory.id === 'jetpack' && backView) {
+      c.fillStyle = '#334155';
+      roundedRect(-43, -226, 86, 91, 13); c.fill();
+      c.fillStyle = '#64748b';
+      roundedRect(-35, -218, 27, 73, 8); c.fill();
+      roundedRect(8, -218, 27, 73, 8); c.fill();
+      c.fillStyle = '#38bdf8';
+      roundedRect(-31, -151, 19, 20, 6); c.fill();
+      roundedRect(12, -151, 19, 20, 6); c.fill();
+      c.fillStyle = '#e2e8f0';
+      c.fillRect(-7, -215, 14, 72);
+      c.strokeStyle = '#cbd5e1'; c.lineWidth = 5;
+      c.beginPath(); c.moveTo(-39, -218); c.lineTo(-49, -195); c.lineTo(-49, -145);
+      c.moveTo(39, -218); c.lineTo(49, -195); c.lineTo(49, -145); c.stroke();
+    }
+
+    // Gola e cabeça.
+    c.fillStyle = suit.trim;
+    c.beginPath(); c.ellipse(0, -250, 37, 17, 0, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#f1c7a5';
+    c.beginPath(); c.arc(0, -292, 43, 0, Math.PI*2); c.fill();
+
+    // Barba branca.
+    c.fillStyle = '#f8fafc';
+    c.beginPath();
+    c.moveTo(-39, -291); c.quadraticCurveTo(-53, -268, -32, -245);
+    c.quadraticCurveTo(-17, -230, 0, -240);
+    c.quadraticCurveTo(17, -230, 32, -245);
+    c.quadraticCurveTo(53, -268, 39, -291);
+    c.quadraticCurveTo(22, -278, 0, -283);
+    c.quadraticCurveTo(-22, -278, -39, -291); c.fill();
+
+    // Rosto apenas na vista frontal; na vista traseira mostra a parte de trás da cabeça.
+    if (!backView) {
+      c.fillStyle = '#1f2937';
+      c.beginPath(); c.arc(-15, -300, 4, 0, Math.PI*2); c.arc(15, -300, 4, 0, Math.PI*2); c.fill();
+      c.fillStyle = '#e88f79'; c.beginPath(); c.arc(0, -287, 6, 0, Math.PI*2); c.fill();
+    } else {
+      c.fillStyle = '#f8fafc';
+      c.beginPath(); c.ellipse(0, -286, 31, 35, 0, 0, Math.PI*2); c.fill();
+      c.fillStyle = 'rgba(148,163,184,.45)';
+      c.beginPath(); c.arc(0, -300, 24, 0, Math.PI*2); c.fill();
+    }
+
+    // Gorro clássico, com pompom visível também por trás.
+    c.fillStyle = suit.coat;
+    c.beginPath(); c.moveTo(-39, -320); c.quadraticCurveTo(-24, -370, 18, -361);
+    c.quadraticCurveTo(34, -353, 38, -321); c.closePath(); c.fill();
+    c.fillStyle = suit.trim;
+    roundedRect(-43, -326, 86, 17, 9); c.fill();
+    c.beginPath(); c.arc(backView ? -19 : 19, -361, 12, 0, Math.PI*2); c.fill();
+
+    if (!backView && accessory.id === 'glasses') {
+      c.strokeStyle = '#38bdf8'; c.lineWidth = 5;
+      c.fillStyle = 'rgba(56,189,248,.32)';
+      c.beginPath(); c.roundRect(-31, -308, 27, 17, 7); c.fill(); c.stroke();
+      c.beginPath(); c.roundRect(4, -308, 27, 17, 7); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-4, -300); c.lineTo(4, -300); c.stroke();
+    } else if (!backView && accessory.id === 'crown') {
+      c.fillStyle = '#facc15';
+      c.beginPath(); c.moveTo(-25, -354); c.lineTo(-20, -378); c.lineTo(-5, -363);
+      c.lineTo(0, -384); c.lineTo(9, -363); c.lineTo(24, -378); c.lineTo(27, -352); c.closePath(); c.fill();
+      c.fillStyle = '#fff7cc'; c.fillRect(-22, -354, 46, 6);
+    }
+
+    if (backView) {
+      c.fillStyle = 'rgba(15,23,42,.35)';
+      c.fillRect(-42, -300, 84, 55);
+    }
+    c.restore();
+    c.restore();
+
+    function roundedRect(x, y, w, h, r) {
+      c.beginPath();
+      c.roundRect(x, y, w, h, r);
+    }
+  }
+
+  // Wardrobe live preview & purchase/equip
+  function updateStageLabel() {
+    const sObj = SUITS.find(s => s.id === wardrobePreview.suitId) || SUITS[0];
+    const aObj = ACCESSORIES.find(a => a.id === wardrobePreview.accessoryId) || ACCESSORIES[0];
+    document.getElementById('stageOutfitName').textContent =
+      aObj.id === 'none' ? sObj.name : `${sObj.name} + ${aObj.name}`;
+    const suitUnlocked = profile.unlockedSuits.includes(sObj.id);
+    const accUnlocked = profile.unlockedAccessories.includes(aObj.id);
+    if (!suitUnlocked || !accUnlocked) {
+      document.getElementById('stageOutfitHint').textContent = 'A experimentar visual bloqueado — clica novamente para comprar ou escolhe outro!';
+    } else {
+      document.getElementById('stageOutfitHint').textContent = 'Visual equipado ao vivo • Arrasta para rodar o Pai Natal';
+    }
+  }
+
+  function renderWardrobe() {
+    updatePlayerChip();
+    updateStageLabel();
+    const sList = document.getElementById('suitsList');
+    sList.innerHTML = '';
+    for (const s of SUITS) {
+      const unlocked = profile.unlockedSuits.includes(s.id);
+      const equipped = profile.suit === s.id;
+      const previewing = wardrobePreview.suitId === s.id;
+      const div = document.createElement('div');
+      div.className = 'w-item' + (equipped ? ' equipped' : '') + (previewing ? ' previewing' : '');
+      let tagText = `🪙 ${s.cost} (Ver/Comprar)`;
+      if (equipped && previewing) tagText = '✓ EQUIPADO';
+      else if (unlocked && previewing) tagText = 'VESTIR AGORA';
+      else if (unlocked) tagText = 'EXPERIMENTAR';
+      else if (previewing && profile.coins >= s.cost) tagText = `COMPRAR (🪙 ${s.cost})`;
+
+      div.innerHTML = `
+        <div class="w-name">${s.name}</div>
+        <div class="w-desc">${s.desc}</div>
+        <div class="w-tag">${tagText}</div>
+      `;
+      div.addEventListener('click', () => {
+        if (unlocked) {
+          wardrobePreview.suitId = s.id;
+          profile.suit = s.id;
+          Sound.coin();
+          renderWardrobe();
+        } else if (wardrobePreview.suitId !== s.id) {
+          // First tap previews the suit live on Santa!
+          wardrobePreview.suitId = s.id;
+          Sound.coin();
+          renderWardrobe();
+        } else if (profile.coins >= s.cost) {
+          profile.coins -= s.cost;
+          profile.unlockedSuits.push(s.id);
+          profile.suit = s.id;
+          wardrobePreview.suitId = s.id;
+          Sound.power();
+          renderWardrobe();
+        } else {
+          Sound.crash();
+          updateStageLabel();
+          document.getElementById('stageOutfitHint').textContent = `Precisas de 🪙 ${s.cost} moedas para comprar ${s.name} (tens ${profile.coins}).`;
+        }
+      });
+      sList.appendChild(div);
+    }
+
+    const aList = document.getElementById('accessoriesList');
+    aList.innerHTML = '';
+    for (const a of ACCESSORIES) {
+      const unlocked = profile.unlockedAccessories.includes(a.id);
+      const equipped = profile.accessory === a.id;
+      const previewing = wardrobePreview.accessoryId === a.id;
+      const div = document.createElement('div');
+      div.className = 'w-item' + (equipped ? ' equipped' : '') + (previewing ? ' previewing' : '');
+      let tagText = `🪙 ${a.cost} (Ver/Comprar)`;
+      if (equipped && previewing) tagText = '✓ EQUIPADO';
+      else if (unlocked && previewing) tagText = 'USAR AGORA';
+      else if (unlocked) tagText = 'EXPERIMENTAR';
+      else if (previewing && profile.coins >= a.cost) tagText = `COMPRAR (🪙 ${a.cost})`;
+
+      div.innerHTML = `
+        <div class="w-name">${a.name}</div>
+        <div class="w-desc">${a.desc}</div>
+        <div class="w-tag">${tagText}</div>
+      `;
+      div.addEventListener('click', () => {
+        if (unlocked) {
+          wardrobePreview.accessoryId = a.id;
+          profile.accessory = a.id;
+          Sound.coin();
+          renderWardrobe();
+        } else if (wardrobePreview.accessoryId !== a.id) {
+          wardrobePreview.accessoryId = a.id;
+          Sound.coin();
+          renderWardrobe();
+        } else if (profile.coins >= a.cost) {
+          profile.coins -= a.cost;
+          profile.unlockedAccessories.push(a.id);
+          profile.accessory = a.id;
+          wardrobePreview.accessoryId = a.id;
+          Sound.power();
+          renderWardrobe();
+        } else {
+          Sound.crash();
+          updateStageLabel();
+          document.getElementById('stageOutfitHint').textContent = `Precisas de 🪙 ${a.cost} moedas para comprar ${a.name} (tens ${profile.coins}).`;
+        }
+      });
+      aList.appendChild(div);
+    }
+  }
+
+  document.getElementById('btnOpenWardrobe').addEventListener('click', () => {
+    if (!hasValidName()) {
+      state.mode = 'name';
+      showOverlay('screenName');
+      requireNameAlert('Escreve primeiro o teu nome para abrir o Vestiário 3D.');
+      return;
+    }
+    wardrobePreview.suitId = profile.suit;
+    wardrobePreview.accessoryId = profile.accessory;
+    wardrobePreview.yaw = 0;
+    state.mode = 'wardrobe';
+    renderWardrobe();
+    showOverlay('screenWardrobe');
+    requestAnimationFrame(drawWardrobeSanta);
+  });
+
+  // Controlos de rotação 360°: botões e arrastamento direto sobre o Pai Natal.
+  document.getElementById('btnSpinLeft').addEventListener('click', () => {
+    wardrobePreview.autoSpin = false;
+    document.getElementById('btnAutoSpin').classList.remove('active');
+    wardrobePreview.yaw -= 0.45;
+  });
+  document.getElementById('btnSpinRight').addEventListener('click', () => {
+    wardrobePreview.autoSpin = false;
+    document.getElementById('btnAutoSpin').classList.remove('active');
+    wardrobePreview.yaw += 0.45;
+  });
+  document.getElementById('btnAutoSpin').addEventListener('click', (e) => {
+    wardrobePreview.autoSpin = !wardrobePreview.autoSpin;
+    e.target.classList.toggle('active', wardrobePreview.autoSpin);
+  });
+
+  const stageEl = document.getElementById('wardrobePreviewCanvas');
+  stageEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    wardrobePreview.dragging = true;
+    wardrobePreview.lastX = e.clientX;
+    try { stageEl.setPointerCapture(e.pointerId); } catch (err) {}
+    wardrobePreview.autoSpin = false;
+    document.getElementById('btnAutoSpin').classList.remove('active');
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!wardrobePreview.dragging) return;
+    const dx = e.clientX - wardrobePreview.lastX;
+    wardrobePreview.lastX = e.clientX;
+    wardrobePreview.yaw += dx * 0.015;
+  });
+  window.addEventListener('pointerup', () => { wardrobePreview.dragging = false; });
+
+  // Ranking modal
+  function renderRanking() {
+    const pod = document.getElementById('rankingPodium');
+    const tbody = document.getElementById('rankingBody');
+    pod.innerHTML = '';
+    tbody.innerHTML = '';
+    const top3 = [globalRanking[1], globalRanking[0], globalRanking[2]];
+    const medals = ['🥈 2º', '🥇 1º', '🥉 3º'];
+    top3.forEach((entry, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'pod-slot' + (idx === 1 ? ' first' : '');
+      if (entry) {
+        slot.innerHTML = `<div style="font-size:18px;font-weight:900;">${medals[idx]}</div><div style="font-weight:800;margin:4px 0;">${entry.name}</div><div style="color:#fde047;font-weight:900;">${entry.score.toLocaleString('pt-PT')} pts</div>`;
+      } else {
+        slot.innerHTML = `<div style="font-size:16px;">${medals[idx]}</div><div style="color:#64748b;">Vaga Livre</div>`;
+      }
+      pod.appendChild(slot);
+    });
+
+    globalRanking.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      if (hasValidName() && r.name === profile.name) tr.className = 'me';
+      tr.innerHTML = `<td><strong>#${i + 1}</strong></td><td>${r.name}</td><td style="color:#94a3b8;">${r.suit || 'Clássico'}</td><td style="color:#fde047;font-weight:800;">${r.score.toLocaleString('pt-PT')}</td><td>${r.dist}m</td><td>🎁 ${r.gifts}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Manual modal
+  const MANUAL_TABS = {
+    controls: `
+      <div class="manual-grid">
+        <div class="m-card"><strong>👤 Nome Obrigatório</strong>Sem escrever o teu nome inicial, o jogo não funciona nem inicia corrida.</div>
+        <div class="m-card"><strong>⬅️ ➡️ Mudar de Pista</strong>Usa as setas Esquerda/Direita (ou teclas A / D) no PC, ou desliza horizontalmente no telemóvel.</div>
+        <div class="m-card"><strong>⬆️ Saltar / ⬇️ Deslizar</strong>Seta Cima (W) salta; Seta Baixo (S) desliza por baixo de túneis de gelo e ramos.</div>
+        <div class="m-card"><strong>🚀 Turbo Foguetão [ESPAÇO]</strong>Com a barra de energia a 100%, prime ESPAÇO ou toca na barra para voar!</div>
+      </div>`,
+    obstacles: `
+      <div class="manual-grid">
+        <div class="m-card"><strong>❄️ Obstáculos de Salto</strong>Bonecos de neve, presentes gigantes, blocos de gelo, trenós e bonecos de gengibre exigem salto ou mudança de pista.</div>
+        <div class="m-card"><strong>🧊 Túneis de Gelo &amp; Ramos</strong>Obstáculos altos com sinal <em>↓ DESLIZA</em> exigem deslizar por baixo.</div>
+        <div class="m-card"><strong>🦌 Renas &amp; Bolas Gigantes</strong>As renas atravessam entre pistas; observa o movimento e antecipa a mudança.</div>
+        <div class="m-card"><strong>🌩️ Perigos Aéreos no Voo</strong>Durante o voo surgem Nuvens de Tempestade, Drones de Gelo, Aves Árticas e Estrelas Cadentes nas 3 pistas!</div>
+      </div>`,
+    powers: `
+      <div class="manual-grid">
+        <div class="m-card"><strong>🚀 Foguetão &amp; Aterragem Segura</strong>Eleva o Pai Natal aos céus. Ao terminar, desce suavemente e ativa <strong>1,6s de Aterragem Segura</strong> (aura verde) para continuar a correr sem risco!</div>
+        <div class="m-card"><strong>🧲 Íman Mágico</strong>Atrai automaticamente todas as moedas e presentes das 3 pistas.</div>
+        <div class="m-card"><strong>🛡️ Escudo de Natal</strong>Protege contra uma colisão no solo ou no ar.</div>
+        <div class="m-card"><strong>🦘 Super Salto &amp; 💰 Moedas 2X</strong>Aumenta a altura do salto e duplica as moedas recolhidas.</div>
+      </div>`,
+    worlds: `
+      <div class="manual-grid">
+        <div class="m-card"><strong>🌍 5 Mundos Progressivos</strong>Vila de Natal (0m) → Floresta Gelada (450m) → Montanhas de Gelo (1000m) → Oficina do Pai Natal (1650m) → Polo Norte (2400m).</div>
+        <div class="m-card"><strong>👤 Novo Jogador do Zero</strong>Sempre que um novo jogador entra, o progresso (moedas, trajes e missões) começa limpo do zero, mas o <strong>Ranking Global</strong> guarda os recordes de todos!</div>
+      </div>`
+  };
+
+  function setManualTab(tabKey) {
+    document.querySelectorAll('#manualTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
+    document.getElementById('manualContent').innerHTML = MANUAL_TABS[tabKey] || '';
+  }
+  document.getElementById('manualTabs').addEventListener('click', (e) => {
+    if (e.target.dataset.tab) setManualTab(e.target.dataset.tab);
+  });
+  setManualTab('controls');
+
+  function openUtilityModal(modalId, renderFn) {
+    if (state.mode === 'playing') {
+      state.pausedFrom = 'playing';
+      state.mode = 'paused';
+      Sound.stopMusic();
+    } else if (!state.pausedFrom) {
+      state.pausedFrom = state.mode;
+    }
+    if (renderFn) renderFn();
+    showOverlay(modalId);
+  }
+
+  document.getElementById('btnOpenManual').addEventListener('click', () => openUtilityModal('screenManual'));
+  document.getElementById('btnOpenRanking').addEventListener('click', () => openUtilityModal('screenRanking', renderRanking));
+
+  function renderMissions() {
+    const box = document.getElementById('missionsList');
+    box.innerHTML = '';
+    for (const m of profile.missions) {
+      const done = m.prog >= m.target;
+      const row = document.createElement('div');
+      row.className = 'mission-row';
+      row.innerHTML = `
+        <div>
+          <strong>${m.title}</strong>
+          <div style="font-size:12px;color:#cbd5e1;">${m.desc} (${Math.min(m.target, m.prog)}/${m.target})</div>
+        </div>
+        <button class="claim-btn" ${(!done || m.claimed) ? 'disabled' : ''}>
+          ${m.claimed ? '✓ RECEBIDO' : (done ? `RECLAMAR +${m.reward} 🪙` : `+${m.reward} 🪙`)}
+        </button>
+      `;
+      const btn = row.querySelector('button');
+      if (done && !m.claimed) {
+        btn.addEventListener('click', () => {
+          m.claimed = true;
+          profile.coins += m.reward;
+          updatePlayerChip();
+          Sound.power();
+          renderMissions();
+        });
+      }
+      box.appendChild(row);
+    }
+  }
+  document.getElementById('btnOpenMissions').addEventListener('click', () => {
+    if (!hasValidName()) {
+      state.mode = 'name';
+      showOverlay('screenName');
+      requireNameAlert('Escreve primeiro o teu nome para ver as Missões.');
+      return;
+    }
+    renderMissions();
+    showOverlay('screenMissions');
+  });
+
+  document.getElementById('btnOpenSettings').addEventListener('click', () => {
+    if (!hasValidName()) {
+      state.mode = 'name';
+      showOverlay('screenName');
+      requireNameAlert('Escreve primeiro o teu nome para abrir as Definições.');
+      return;
+    }
+    showOverlay('screenSettings');
+  });
+  document.getElementById('toggleMusic').addEventListener('click', (e) => {
+    settings.music = !settings.music;
+    e.target.textContent = settings.music ? 'LIGADA' : 'DESLIGADA';
+    e.target.classList.toggle('off', !settings.music);
+  });
+  document.getElementById('toggleSfx').addEventListener('click', (e) => {
+    settings.sfx = !settings.sfx;
+    e.target.textContent = settings.sfx ? 'LIGADOS' : 'DESLIGADOS';
+    e.target.classList.toggle('off', !settings.sfx);
+  });
+  document.getElementById('toggleSnow').addEventListener('click', (e) => {
+    settings.highSnow = !settings.highSnow;
+    e.target.textContent = settings.highSnow ? 'ALTA' : 'LEVE';
+    e.target.classList.toggle('off', !settings.highSnow);
+  });
+
+  document.querySelectorAll('.close-x').forEach(btn => {
+    btn.addEventListener('click', () => {
+      hideAllOverlays();
+      if (state.pausedFrom === 'playing') {
+        state.pausedFrom = null;
+        startCountdown(() => {
+          state.mode = 'playing';
+          Sound.startMusic();
+        });
+      } else {
+        const prev = state.pausedFrom || (hasValidName() ? 'menu' : 'name');
+        state.pausedFrom = null;
+        state.mode = prev;
+        if (prev === 'menu' && hasValidName()) showOverlay('screenMenu');
+        else if (prev === 'gameover' && hasValidName()) showOverlay('screenGameOver');
+        else {
+          state.mode = 'name';
+          showOverlay('screenName');
+          if (!hasValidName()) requireNameAlert('Tens de escrever o teu nome para jogar.');
+        }
+      }
+    });
+  });
+
+  /* ==================== MAIN LOOP ==================== */
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    if (state.mode === 'wardrobe' && wardrobePreview.autoSpin && !wardrobePreview.dragging) {
+      wardrobePreview.yaw += dt * 0.45;
+    }
+    drawWardrobeSanta();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
